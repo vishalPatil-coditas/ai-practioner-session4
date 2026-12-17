@@ -1,0 +1,254 @@
+
+> <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+> now write infra.md wihich will have ci/cd and terraform plan in dabba
+  project
+
+● I'll start by looking at what's in the dabba project.
+
+  Searched for 4 patterns, read 4 files, ran 3 shell commands (ctrl+o to expand)
+
+● Checked the platform spec and plan; writing docs/infra.md now. The spec
+  currently proposes CDK (PD-02), so I'll record Terraform as your override.
+
+● Write(infra.md)
+  ⎿  Wrote 398 lines to infra.md
+       1 # Infrastructure: CI/CD and Terraform plan
+       2
+       3 - Status: Draft
+       4 - Owner module: MOD-platform (code lives in `modules/platform/in
+         fra/` and `.github/workflows/`)
+       5 - Based on: docs/plan.md (sections 2, 4, 5, 9), modules/platform
+         /spec.md (2.31 CI pipeline, 2.32 AWS baseline, 2.34 defaults, BR
+         -47 to BR-68, PT-01 to PT-18), modules/platform/design.md
+       6 - Covers: NFR-001, NFR-006, NFR-007, NFR-009, NFR-010 (NFR-008 v
+         ia audit and traceability of deploys)
+     … +392 lines (ctrl+o to expand)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Task IDs differ from my rollout table, so I'll fix those references.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No Python here, so I'll use the Edit tool.
+
+● Update(infra.md)
+  ⎿  Added 1 line, removed 1 line
+      330  |------|------|-----------|
+      331  | 1 | Confirm Terraform (this document), repo host and AWS acc
+           ounts (OQ-36, OQ-44) | OQ-47 kickoff |
+      332  | 2 | `bootstrap` in staging (state bucket, OIDC, roles); tagg
+           ing policy | T-platform-037 (re-scoped to Terraform) |
+      333 -| 3 | `network` and `data` in staging; ECR | T-platform-037 | 
+      333 +| 3 | `network` and `data` (RDS, buckets, ECR) in staging | T-
+          +platform-037, T-platform-038, T-platform-039 |                
+      334  | 4 | `ci.yml` with all PR stages on a minimal Nest app | T-pl
+           atform-034 |
+      335  | 5 | `app` stack and `deploy-staging.yml`; migrations task; s
+           moke tests; rollback rehearsal | T-platform-035, T-platform-03
+           8 |
+      336  | 6 | `edge` and ops-web publish; `mobile.yml` with EAS profil
+           es | T-platform-036 |
+
+● Update(infra.md)
+  ⎿  Added 1 line, removed 1 line
+      333  | 3 | `network` and `data` (RDS, buckets, ECR) in staging | T-
+           platform-037, T-platform-038, T-platform-039 |
+      334  | 4 | `ci.yml` with all PR stages on a minimal Nest app | T-pl
+           atform-034 |
+      335  | 5 | `app` stack and `deploy-staging.yml`; migrations task; s
+           moke tests; rollback rehearsal | T-platform-035, T-platform-03
+           8 |
+      336 -| 6 | `edge` and ops-web publish; `mobile.yml` with EAS profil
+          -es | T-platform-036 |                                         
+      336 +| 6 | `edge` and ops-web publish; `mobile.yml` with EAS profil
+          +es | T-platform-036, T-platform-039 |                         
+      337  | 7 | `observability` stack, alarms and probe; fire each alarm
+            once | T-platform-040 and the alarm task |
+      338  | 8 | **M0 exit:** staging live with the full pipeline | T-pla
+           tform-041 |
+      339  | 9 | Production account: `bootstrap`, then the same stacks; `
+           deploy-production.yml` with the freeze gate and approvals | be
+           fore M6 |
+
+● Update(infra.md)
+  ⎿  Added 1 line, removed 1 line
+      334  | 4 | `ci.yml` with all PR stages on a minimal Nest app | T-pl
+           atform-034 |
+      335  | 5 | `app` stack and `deploy-staging.yml`; migrations task; s
+           moke tests; rollback rehearsal | T-platform-035, T-platform-03
+           8 |
+      336  | 6 | `edge` and ops-web publish; `mobile.yml` with EAS profil
+           es | T-platform-036, T-platform-039 |
+      337 -| 7 | `observability` stack, alarms and probe; fire each alarm
+          - once | T-platform-040 and the alarm task |                   
+      337 +| 7 | `observability` stack, alarms and probe; fire each alarm
+          + once | T-platform-040 |                                      
+      338  | 8 | **M0 exit:** staging live with the full pipeline | T-pla
+           tform-041 |
+      339  | 9 | Production account: `bootstrap`, then the same stacks; `
+           deploy-production.yml` with the freeze gate and approvals | be
+           fore M6 |
+      340  | 10 | Load test on staging, resize; restore drill; WAF to blo
+           ck; budget alarm | M6 |
+
+● Update(infra.md)
+  ⎿  Added 1 line, removed 1 line
+      337  | 7 | `observability` stack, alarms and probe; fire each alarm
+            once | T-platform-040 |
+      338  | 8 | **M0 exit:** staging live with the full pipeline | T-pla
+           tform-041 |
+      339  | 9 | Production account: `bootstrap`, then the same stacks; `
+           deploy-production.yml` with the freeze gate and approvals | be
+           fore M6 |
+      340 -| 10 | Load test on staging, resize; restore drill; WAF to blo
+          -ck; budget alarm | M6 |                                       
+      340 +| 10 | Load test on staging, resize; restore drill and cross-r
+          +egion copy; WAF to block; budget alarm | M6, T-platform-042 | 
+      341 
+      342  Production infrastructure can be created late (step 9), but it
+           s Terraform is exercised from the first
+      343  pull request because the plan job already plans production.
+
+● Written for: the Dabba engineering team and the platform reviewer, who need to
+  approve the infra approach before M0.
+
+  I wrote projects/dabba/docs/infra.md. It covers the Terraform plan and the
+  CI/CD plan. It is a plan only. There is no Terraform or workflow code yet, and
+  I haven't run terraform plan against AWS.
+
+  Terraform plan
+  - Stacks: it uses five stacks applied in order: network, data, app, edge and
+    observability, plus a one-time bootstrap. Each stack has its own state.
+  - Resources and accounts: it lists the resources per stack, with sizes for
+    staging and production. State is in S3 with native locking, in separate
+    staging and production accounts.
+  - Secrets and CD: secret values never go into Terraform or its state. CD owns
+    the task definition and image tag, so apply never redeploys the app.
+  - Plan workflow:
+    - Pull requests get a plan for both environments, posted as a PR comment.
+    - A merge applies to staging automatically.
+    - Production applies the same reviewed plan after approval.
+    - A weekly drift check runs against both.
+  - CI roles: CI roles are separate for plan and apply, and use GitHub OIDC with
+    no stored AWS keys.
+
+  CI/CD
+  - Pipelines: it defines seven GitHub Actions workflows.
+  - Pull-request checks: the ten PR stages come straight from platform spec 2.31
+    and end in one ci-gate check.
+  - Staging and production: one image tagged by commit SHA is promoted from
+    staging to production, with migrations run before the new code. Production
+    has a freeze window (05:00–13:30 IST on working days) and a 10-minute watch
+    with automatic rollback.
+  - Mobile: EAS builds and OTA updates are covered.
+
+  Things you should know
+  - Terraform conflicts with the existing spec. The platform spec proposes AWS
+    CDK (PD-02), which was never confirmed. I recorded Terraform as your
+    override. I did not edit spec.md, design.md or tasks.md (T-platform-037 says
+    "CDK app"), so they still say CDK until you approve this.
+  - Open question numbering. I numbered the new open questions OQ-INF-1 to
+    OQ-INF-5, because OQ-40 to 47 are the platform block and 50 onwards belong
+    to other modules. They cover:
+    - confirming Terraform over CDK;
+    - the domain and who controls DNS;
+    - who approves production deploys, applies and hotfixes;
+    - which app stores ship at launch;
+    - the Hyderabad (ap-south-2) backup copy and the production cost trade-offs.
+  - Per-module cost report (PT-17). Resource tags can't split the shared ECS and
+    RDS bill by business module, so that spec target needs rewording.
+  - Unverified assumptions. The repo host is assumed to be GitHub (OQ-36).
+    Provider and resource support in ap-south-2 is not yet verified.
+
+  Next step: if you approve Terraform, I can update the CDK references in the
+  platform spec, design and tasks. After that, /module-test-cases is the next
+  skill in the pipeline.

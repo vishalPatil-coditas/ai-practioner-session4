@@ -1,0 +1,234 @@
+
+> <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+> use this file as transcript and use skill from.calude folder of this repo and
+  give me a problme statement
+
+● Skill(discovery-to-problem)
+  ⎿  Loaded skill
+
+  Searched for 2 patterns, read 1 file (ctrl+o to expand)
+
+● Answered Claude's questions:
+  ⎿  · The transcript doesn't state roles. Which of the five speakers
+     (Aniruddha, Vandith, Rahul, Shatakshi, Mitul) are on our team, and which
+     are the client? Also confirm the project slug. → all are our team internal
+     users who gives requiremtn we are product based company
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\discovery-summary.md)
+  ⎿  Wrote 206 lines to docs\discovery-summary.md
+      1 # Discovery summary: Dabba
+      2
+      3 - Sources: S1 = `inputs/Dabba_discovery_call.md` (auto-generated
+        transcript, one call, about 5 minutes; call date not stated; ends
+         abruptly when the call drops)
+      4 - Participants: Aniruddha - presents the idea, speaks for product
+         and business rules - our team (internal) | Rahul - runs day to d
+        ay operations with two others - our team (internal) | Shatakshi -
+         month-end books and finance - our team (internal) | Mitul - deli
+        very (riders, boxes) - our team (internal) | Vandith - asks the q
+     … +203 lines (~24 KB) (ctrl+o to expand)
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+● I ran /discovery-to-problem on the Dabba call and saved the summary to
+  projects/dabba/docs/discovery-summary.md. I checked all 70 quoted evidence
+  snippets against the transcript text, and every one matches. Every row cites a
+  timestamp and speaker.
+
+  Per your answer, all five speakers are tagged "our team (internal)". I
+  described each person only by what they talked about, since the transcript
+  gives no titles, and there is no external client to weight above them.
+
+  The transcript file wasn't on disk, so I saved a copy from what you pasted
+  into projects/dabba/inputs/Dabba_discovery_call.md. The quote check ran
+  against that copy, so if the original differs anywhere, compare it with the
+  original. projects/ is gitignored, so nothing here is committed.
+
+  Draft problem statement (section 1)
+
+  Dabba connects home cooks with office workers, students, flatmates and
+  families who want home-cooked lunch every working day. Customers subscribe
+  monthly and pay in advance. The pilot ran on WhatsApp groups and manual calls,
+  with these failures:
+  - Cooks: overbooked cooks quit (two lost), and substitutes were arranged by
+    hand when a cook couldn't cook.
+  - Delivery: steel boxes were lost, some offices blocked riders at reception,
+    and the rider app hung with no network in an IT-park basement.
+  - Trials and fault: one person used the free trial four times, and kitchen and
+    rider blamed each other for late food.
+  - Visibility and books: ops only heard about problems from customers, and the
+    finance books didn't tally at month end.
+
+  The team wants a system that handles skip, pause and redirect, and pays
+  customers only for what they get. It should also cap each cook at their
+  declared capacity, substitute cooks automatically, pay cooks weekly and
+  compensate fairly. Aniruddha asked for four apps (customer, cook, rider, ops
+  team).
+
+  Counts
+
+  ┌────────────────────────┬───────────────────────────────────┐
+  │        Section         │               Rows                │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Stakeholders and users │ 9                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Pain points            │ 12                                │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Stated needs           │ 23                                │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Success measures       │ 6                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Constraints            │ 8                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Decisions              │ 6                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Out of scope           │ 4                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Ideas and opinions     │ 7 (3 listed in the ideas section) │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Contradictions         │ 7                                 │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Open questions         │ 24                                │
+  ├────────────────────────┼───────────────────────────────────┤
+  │ Action items           │ 1                                 │
+  └────────────────────────┴───────────────────────────────────┘
+
+  The ideas and opinions count above is 3, not 7. The 7 in that cell is a typo
+  in this table; the contradictions count of 7 is correct.
+
+  Contradictions to resolve (section 10)
+
+  - Notice cut-off: Rahul says notice must be early because cooks shop early.
+    Aniruddha says "we can't be very strict also, people will leave". Nobody
+    answered Rahul's "who pays for the sabzi".
+  - Launch scale: Aniruddha says "fifteen cooks, two thousand subscribers",
+    Rahul says "fifty", and Aniruddha replies "that's what I said". It may be a
+    mis-transcription. At 15 cooks, 2,000 subscribers is about 133 subscribers
+    per cook.
+  - Pilot tools: Rahul says "it's all what's up groups", but Mitul says "the app
+    just hangs", which implies an app exists.
+  - Fault for late food: Aniruddha says "whoever did the mistake should bare the
+    cost", but there is no rule for deciding who made the mistake.
+  - Cook ratings: Aniruddha wants good cooks to get more orders and new cooks to
+    get a chance, with no balance defined.
+  - Free trial: it should be once per customer, but how to spot a repeat
+    customer is undefined.
+  - Paying only for what you get: this is stated as a principle, with no refund
+    or credit mechanism.
+
+  Top open questions
+
+  1. Who is the sponsor and final approver?
+  2. What are the target date and budget? Aniruddha's "can we get it by" was cut
+     off when he dropped.
+  3. Is launch scale 15 or 50 cooks?
+  4. What are the cut-off times and the late-cancellation cost rule?
+  5. How is a substitute cook chosen, and who pays any price difference?
+  6. Does the customer choose the cook, or does the platform assign orders?
+  7. What are the customer pricing and commission? That talk was deferred.
+  8. Not discussed at all: tech stack and platforms, privacy and security, cook
+     onboarding, food-safety duties.
+
+  Not processed
+
+  The call ended before pricing and the rest were covered, and [inaudible] at
+  00:02:14 and [crosstalk] at 00:02:44 are unresolved. Likely mis-transcriptions
+  are listed in section 13, for example "permission" for commission, "energies"
+  for allergies and "writers" for riders.
+
+  Next steps
+
+  1. Review sections 1, 4 and 10 of the summary.
+  2. Take the open questions back to the team, and ideally finish the call that
+     ended early.
+  3. Run /req-from-problem dabba projects/dabba/docs/discovery-summary.md.

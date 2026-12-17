@@ -1,0 +1,1338 @@
+
+> /req-from-problem dabba projects/dabba/docs/discovery-summary.md ask me
+questions with recommneded option
+
+  Searched for 1 pattern, read 2 files (ctrl+o to expand)
+
+● Section 7 of the requirements needs your technical constraints, and the
+  discovery summary has none (Q19 is open). Here they are as one batch, with my
+  recommendation first in each.
+
+● Answered Claude's questions:
+  ⎿  · What platform should the four apps (customer, cook, rider, ops) use?
+     Mitul's basement-with-no-network case (K7) means the rider app must work
+     offline. → Mobile for customer, cook and rider; web for ops (Recommended)
+     · Which language or framework family for the backend and apps? → TypeScript
+     end to end (Recommended)
+     · Which hosting/cloud and primary data store? Money handling (advance
+     payments, refunds, weekly payouts) needs a transactional store that
+     supports reconciliation (N22). → TBD
+     · Which external systems or integrations should the requirements assume?
+     Select all that apply. → Payment gateway: UPI/cards, refunds, payouts
+     (Recommended)
+
+● Hosting and data store are TBD. Of the integrations, only the payment gateway
+  was selected, so I'll record messaging and maps as unconfirmed. Writing the
+  requirements file now.
+
+● Write(projects\dabba\docs\requirements.md)
+  ⎿  Wrote 209 lines to projects\dabba\docs\requirements.md
+      1 # Requirements: Dabba
+      2
+      3 - Status: Draft
+      4 - Source: `projects/dabba/docs/discovery-summary.md` (one ~5-minu
+        te internal discovery call, S1, call date not stated; the call en
+        ds abruptly). Source column below cites summary rows: N = stated
+        need, M = success measure, K = constraint, D = decision, X = out
+        of scope, I = idea, P = pain point, C = contradiction, Q = open q
+        uestion.
+      5 - Last updated: 2026-12-17
+     … +204 lines (ctrl+o to expand)
+
+● I wrote projects/dabba/docs/requirements.md as a draft. There was no existing
+  file, so nothing was overwritten.
+
+  Counts: 45 functional requirements (REQ-001 to REQ-045) and 10 non-functional
+  ones (NFR-001 to NFR-010). There are also 8 goals and 30 open questions.
+
+  Your technical answers (section 7):
+  - Apps: mobile for customer, cook and rider, and web for ops.
+  - Language: TypeScript end to end. The specific frameworks are TBD.
+  - Hosting and data stores: TBD.
+  - Integrations: payment gateway only. Messaging and maps weren't selected, so
+    I recorded them as unconfirmed (OQ-28). Requirements for cook notifications,
+    ops alerts and nearby-cook search still need those features in some form.
+  - Compliance: I didn't ask, so it's TBD.
+
+  Source and flags:
+  - Every row cites the discovery summary row numbers.
+  - Rows from a single speaker are marked Single-voice: ratings, compensation,
+    weekly payout, cook prices and commission.
+  - Rows inferred from pain points are marked Implied: box tracking, reception
+    hand-over, cook notifications and ops status view.
+  - The summary's contradictions are carried into section 10 unresolved.
+
+  Top open questions:
+  1. Scale (OQ-03): is launch 15 or 50 cooks? Aniruddha said 15, Rahul said
+     "fifty". At 15 cooks and 2,000 subscribers that is about 133 subscribers
+     per cook.
+  2. Pay-for-what-you-get (OQ-05): how are refunds or credits calculated, and
+     who absorbs spent ingredient cost?
+  3. Cut-off (OQ-04): what is the notice cut-off for skip, pause and redirect?
+     Rahul and Aniruddha argued opposite ways.
+  4. Substitute cook (OQ-06): how is one chosen, and what happens when none is
+     available, given the guaranteed daily lunch?
+  5. Fault rules (OQ-08): how is fault decided between kitchen and rider, and
+     what compensation applies?
+  6. Targets (OQ-29): no numeric targets were given, so several goals and NFRs
+     say TBD. I didn't invent numbers.
+  7. Approver (OQ-01): the final approver isn't known, which blocks settling the
+     conflicts above.
+
+  Next step: review the file, in particular the proposed priorities and the
+  Single-voice rows. Once approved, run /plan-from-requirements dabba.
+
+> <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+> ask m eall open question
+
+● I'll go through the open questions in rounds, starting with the ones that
+  block planning. Round 1 covers scale, cut-off, refunds and ingredient cost.
+
+● Answered Claude's questions:
+  ⎿  · OQ-03: What is the launch scale? Aniruddha said 15 cooks and 2,000
+     subscribers, Rahul said "fifty", and Aniruddha replied "that's what I
+     said". 2,000 subscribers over 15 cooks is about 133 meals per cook per day.
+     → 15 cooks at launch, 50 later
+     · OQ-04: What notice cut-off should apply to skip, pause and redirect?
+     Rahul says cooks shop early, and Aniruddha says it can't be too strict. →
+     Fixed number of hours before delivery
+     · OQ-05a: When a customer's accepted skip, pause, or a missed delivery
+     means they should not pay, how should the money go back? → Credit on next
+     month's subscription (Recommended)
+     · OQ-05b: If a customer skips late and the cook has already bought
+     vegetables, who bears that cost (Rahul's "who pays for the sabzi")? →
+     Customer pays for late skips (after the cut-off)
+
+● Launch plan noted: 15 cooks at start rising to 50, a cut-off hours before
+  delivery, refunds as credit, and late skips charged to the customer. Round 2
+  on follow-up numbers and substitute-cook rules is next. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-04 follow-up: how many hours before delivery should the cut-off be?
+     Cooks shop early, so this has to give them time. → 6 hours before delivery
+     · OQ-03 follow-up: how many subscribers at launch and at the later 50-cook
+     phase? (The 2,000 figure is attached to the launch phase in the call.) →
+     2,000 at launch (15 cooks); later figure unknown (Recommended)
+     · OQ-06a: How should the system pick a substitute cook when a cook can't
+     cook? → Nearest cook with matching diet and spare declared capacity
+     (Recommended)
+     · OQ-06b: If no substitute cook is available, what happens? The promise is
+     lunch on every working day. → Alert ops, and the customer gets a credit for
+     that day (Recommended)
+
+● Noted the 6-hour cut-off, 2,000 launch subscribers, nearest-cook substitution,
+  and the credit plus ops alert when no cook can cover. Round 3 is next,
+  covering working days, delivery time, and fault and dietary rules. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-07a: What counts as a working day for the daily-lunch promise? →
+     Monday to Friday, excluding public holidays (Recommended)
+     · OQ-07b: By what time must lunch be delivered ("before lunch")? → Delivery
+     window ends at 12:30 pm (Recommended)
+     · OQ-08: How should fault be decided between kitchen and rider for a late
+     meal (the blame dispute in the pilot)? → Decide from recorded timestamps:
+     ready, picked up, delivered (Recommended)
+     · OQ-09: Who is responsible for allergy and Jain (no onion, no garlic)
+     correctness? → Cook tags each dish; system only matches; cook is
+     responsible (Recommended)
+
+● The narration itself is the current_rewritten_source text, which is a summary
+  of the delivery and subscription rules, and Claude's next step is round 4 on
+  compensation, shared subscriptions, pricing and the free trial.
+
+  Noted the delivery rules (weekdays excluding public holidays, 12:30 pm
+  deadline, fault from timestamps, cook for dietary tags); round 4 covers
+  compensation, shared subscriptions, pricing and the free trial next. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-08b: How much compensation should a customer get for a late, wrong or
+     missing meal? → Full meal credit for all three cases
+     · OQ-10: How should a shared subscription (flatmates or a family) work? →
+     One account and payer, several meals per day, one delivery address
+     (Recommended)
+     · OQ-11: What does the customer pay, and how is the platform's revenue
+     taken (the transcript says "permission", read as commission)? → Commission
+     is deducted from the cook's price (customer pays the cook's price)
+     · OQ-12: How should the free trial work, and how is a repeat customer
+     recognised (one person used it four times)? → One trial per phone number
+     only
+
+● Full meal credit applies in all three cases, with one account and payer for
+  shared plans, commission taken from the cook's price, and one trial per phone
+  number. Round 5 moves on to cook selection, steel boxes, reception offices and
+  the offline rider app. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-13: Does the customer choose their cook, or does the platform assign
+     orders? Ratings and the new-cook rule depend on this. → Customer picks a
+     cook from nearby cooks; new cooks get a visible "new" boost in the listing
+     (Recommended)
+     · OQ-14: How should steel boxes be handled, since they are not coming back?
+     → Refundable deposit per box; rider collects the empty on the next
+     delivery (Recommended)
+     · OQ-15: At offices that don't let riders past reception, how is delivery
+     confirmed? → Rider hands over at reception and marks it with a photo or the
+     receiver's name (Recommended)
+     · OQ-16: How should the rider app behave with no network (the basement
+     case)? → Pickups, drops and box returns can be marked offline; they sync
+     when back online; the app shows "saved on phone" until synced (Recommended)
+
+● Round 6 next covers problem alerts, finance, the launch area and cook
+  onboarding; I've noted the "new" boost for customers choosing a cook,
+  refundable box deposits, reception hand-over with proof, and offline marking
+  with a "saved on phone" state. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-17: Which situations should the ops team be alerted to before the
+     customer calls? Select all that apply. → Cook reports unable to cook, or
+     substitute not found (Recommended), Pickup or delivery running late against
+     the 12:30 pm window (Recommended), Rider offline or a delivery mark
+     unsynced past a set time (Recommended)
+     · OQ-18: Which payment and payout methods should finance plan for? → UPI
+     and cards for customers; bank transfer for weekly cook payouts; month-end
+     report as a downloadable file (Recommended)
+     · OQ-20: Where does launch happen, and how far can a cook deliver ("near
+     buy")? → One city, a few areas around the 15 kitchens, with a distance
+     limit set by delivery time (Recommended)
+     · OQ-22: How should cooks be onboarded and verified (not discussed on the
+     call)? → Ops team onboards each cook by hand: ID, kitchen check, first menu
+     (Recommended)
+
+● Alerts, payments, launch scope and onboarding are noted, and round 7 will
+  cover phasing, capacity, rider routes and notifications next. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-24: What goes into the first release? Select everything that must be
+     in it. → Subscribe, pay, skip/pause/redirect, free trial (Recommended),
+     Rider app with offline marking, box tracking; ops alerts; month-end
+     reconciliation (Recommended), Cook menu, capacity cap, weekly payout,
+     automatic substitute (Recommended)
+     · OQ-25: Is a cook's declared capacity set per day, per week, or both? →
+     Per day, with a default for each weekday (Recommended)
+     · OQ-26: Who assigns riders to pickup and drop routes? → System proposes
+     routes from orders; ops can adjust (Recommended)
+     · OQ-28: Which messaging and location features should the requirements
+     assume? Select all that apply (none were chosen earlier). → WhatsApp
+     messaging
+
+● Release 1 is set (customer core, cook side, delivery, ops and finance), with
+  per-day capacity, system-proposed rider routes that ops can adjust, and
+  WhatsApp-only messaging. Next up is round 8, covering privacy, languages,
+  hosting and numeric targets. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-23: What privacy and data-protection stance should the requirements
+     take for customer data (addresses, allergies, payments)? → Follow India's
+     data-protection law; collect only needed data; payment details held by the
+     payment provider, not us (Recommended)
+     · OQ-19: Which languages should the four apps support? → English plus the
+     local language for cook and rider apps (Recommended)
+     · OQ-27: Hosting/cloud and data stores were TBD earlier. Is there a company
+     standard or existing contract? → No standard; decide during planning with
+     a managed cloud and a relational database (Recommended)
+     · OQ-29: Do you want to set numeric targets now, or leave them for the
+     specs? → Set them in the specs: on-time rate, alert lead time,
+     availability, response time (Recommended)
+
+● Noted the data-protection, localisation, hosting and numeric-target points.
+  Round 9 is next, covering approver, timeline, budget, pilot facts and
+  single-voice rules. · summary
+
+● Answered Claude's questions:
+  ⎿  · OQ-01: Who is the sponsor and final approver for requirements and
+     conflicts like scale or fault rules? → ME
+     · OQ-02: What are the target date and budget? Aniruddha's sentence "can we
+     get it by" was cut off when the call dropped. → I'll type them under Other
+     · OQ-21: Do you have the pilot facts (size, length, number of cooks and
+     subscribers, and which tools were used, including the rider app that
+     hangs)? → I'll type them under Other
+     · OQ-30: These rules came from one speaker only: compensation (N10), weekly
+     cook payout (N14), cook-set prices (N15), ratings (N16), four apps (N23),
+     commission (D4). How should I treat them? → Confirmed by you now: treat all
+     as agreed requirements (Recommended)
+● Your date and budget answers and the pilot facts are still open, since you
+  picked "type under Other" without values. I've recorded you as final approver
+  for "ME" and am updating the requirements file now. · summary
+
+● Write(projects\dabba\docs\requirements.md)
+  ⎿  Added 170 lines, removed 123 lines
+       1  # Requirements: Dabba
+       2 
+       3 -- Status: Draft                                                
+       4 -- Source: `projects/dabba/docs/discovery-summary.md` (one ~5-mi
+         -nute internal discovery call, S1, call date not stated; the cal
+         -l ends abruptly). Source column below cites summary rows: N = s
+         -tated need, M = success measure, K = constraint, D = decision, 
+         -X = out of scope, I = idea, P = pain point, C = contradiction, 
+         -Q = open question.                                             
+       3 +- Status: Draft (updated 2026-12-17 after the open questions we
+         +re answered in session)                                        
+       4 +- Source: `projects/dabba/docs/discovery-summary.md` (one ~5-mi
+         +nute internal discovery call, S1, call date not stated; the cal
+         +l ends abruptly), plus the user's answers to the open questions
+         + on 2026-12-17. Source column cites summary rows: N = stated ne
+         +ed, M = success measure, K = constraint, D = decision, X = out 
+         +of scope, I = idea, P = pain point, C = contradiction, Q = open
+         + question. "A-" rows (section 10) are the user's answers.      
+       5  - Last updated: 2026-12-17
+       6 
+       7 -Note on evidence: all five speakers are internal team members o
+         -f a product company; there is no external client. Nothing here 
+         -is client-confirmed. Items marked **Single-voice** come from on
+         -e speaker only and need confirmation. Items marked **Implied** 
+         -are inferred from stated pain points and are not stated require
+         -ments. Priorities are proposed from the call and are for the re
+         -viewer to confirm.                                             
+       7 +Note on evidence: all five speakers on the call are internal te
+         +am members of a product company; there is no external client. T
+         +he user (final approver, see section 3) answered the open quest
+         +ions in this session; those answers are recorded in section 10 
+         +and applied below. The single-voice items (N10, N14, N15, N16, 
+         +N23, D4) were confirmed by the user on 2026-12-17 and are no lo
+         +nger flagged. Items marked **Implied** are inferred from stated
+         + pain points and not stated requirements.                      
+       8 
+       9 +Release tags in the Priority column: **R1** = in release 1 (use
+         +r-confirmed groups: customer core, cook side, delivery/ops/fina
+         +nce); **Later** = not in release 1; **R?** = release not yet de
+         +cided (OQ-31). Priorities are proposed (Must / Should / Could) 
+         +and are for the reviewer to confirm.                           
+      10 +                                                               
+      11  ## 1. Problem statement
+      12  Dabba is a planned product that connects home cooks (described
+          as aunties and retired people who
+      13  make good food but have no proper way to sell it) with office w
+          orkers, students, flatmates and
+     ...
+      36  delivery detail, timeline and budget were not covered in this c
+          all.
+      37 
+      38  ## 2. Goals and success criteria
+      37 -The call gave no numeric success targets (summary section 5). C
+         -riteria below use only what was said; "TBD" marks a number the 
+         -team still has to supply (see section 10).                     
+      39 +The call gave no numeric success targets (summary section 5), a
+         +nd the user chose to set numeric targets in `/module-specs` (A-
+         +29). Criteria use only what was said or answered; "TBD" marks a
+         + number still to be supplied.                                  
+      40 
+      41  | ID | Goal | Measurable success criterion |
+      42  |----|------|------------------------------|
+      41 -| G-1 | Run the subscription meal service at launch scale witho
+         -ut WhatsApp groups and manual calling (P11, M1) | Launch scale 
+         -supported: 15 cooks and 2,000 subscribers (disputed: Rahul said
+         - "fifty", C3). Share of daily coordination done outside the app
+         -s: TBD |                                                       
+      42 -| G-2 | Every subscriber gets lunch on every working day (N8, M
+         -2, D6) | Stated as a guarantee, no number given. Target for mea
+         -ls delivered out of meals scheduled: TBD (proposed: 100%, to co
+         -nfirm) |                                                       
+      43 -| G-3 | No cook is ever assigned more meals than declared (N12,
+         - M5) | 0 cases where assigned meals exceed a cook's declared ca
+         -pacity |                                                       
+      44 -| G-4 | Customers pay only for what they get and are fairly com
+         -pensated for late, wrong or missing food (N5, N10) | 0 charges 
+         -for skipped, paused or undelivered meals; compensation amounts 
+         -and limits: TBD |                                              
+      45 -| G-5 | Operations learns of a problem before the customer call
+         -s (N21, M4) | Share of problems the ops team sees before custom
+         -er contact: TBD (what counts as a "problem" is open, Q17) |    
+      46 -| G-6 | Month-end books tally to the rupee (N22, M3) | Unexplai
+         -ned difference between money in, refunds and payouts at month e
+         -nd: 0 rupees |                                                 
+      47 -| G-7 | The free trial is used once per customer (N9, M6) | 0 c
+         -ustomers with more than one free trial |                       
+      43 +| G-1 | Run the subscription meal service at launch scale witho
+         +ut WhatsApp groups and manual calling (P11, M1) | Launch suppor
+         +ts 15 cooks and 2,000 subscribers (A-03); a later phase grows t
+         +o 50 cooks, subscriber count for that phase TBD. Share of daily
+         + coordination done outside the apps: TBD |                     
+      44 +| G-2 | Every subscriber gets lunch on every working day (N8, M
+         +2, D6) | Working day = Monday to Friday excluding public holida
+         +ys (A-07); lunch delivered by 12:30 pm (A-07). Share of schedul
+         +ed meals delivered: TBD (proposed 100%, to confirm) |          
+      45 +| G-3 | No cook is ever assigned more meals than declared (N12,
+         + M5) | 0 cases where assigned meals exceed a cook's declared da
+         +ily capacity |                                                 
+      46 +| G-4 | Customers pay only for what they get and are fairly com
+         +pensated for late, wrong or missing food (N5, N10) | 0 charges 
+         +for on-time skipped, paused or undelivered meals; compensation 
+         +for a late, wrong or missing meal = full meal credit (A-08) |  
+      47 +| G-5 | Operations learns of a problem before the customer call
+         +s (N21, M4) | Alerts raised for: cook cannot cook or no substit
+         +ute, pickup or delivery late against the 12:30 pm window, rider
+         + offline or mark unsynced (A-17). Share of such problems seen b
+         +y ops first: TBD |                                             
+      48 +| G-6 | Month-end books tally to the rupee (N22, M3) | Unexplai
+         +ned difference between money in, refunds, compensation, commiss
+         +ion and payouts at month end: 0 rupees |                       
+      49 +| G-7 | The free trial is used once per customer (N9, M6) | 0 p
+         +hone numbers with more than one free trial (A-12) |            
+      50  | G-8 | Steel boxes come back (N18, P6; Implied) | Box loss rat
+          e: no baseline or target given, TBD |
+      51 
+      52  ## 3. Stakeholders and users
+     ...
+       57  | Rider | Delivers from several kitchens before lunch; not on
+           the call | Pickup/drop list, mark deliveries including offline
+           , reception-only offices (N17, N19, N20) |
+       58  | Operations team | Rahul and two others; day-to-day running;
+           one app (N23) | Capacity respected, cook cover, early warning
+           of problems, replace WhatsApp groups (N12, N13, N21) |
+       59  | Finance | Shatakshi; month-end books | Every rupee of advanc
+           e money, refunds and payouts tallies (N22) |
+       58 -| Product owner / sponsor | Aniruddha presents the idea and st
+          -ates the business rules; final approver unknown (Q1) | Marketp
+          -lace connecting cooks and daily-meal customers; four apps (N23
+          -) |                                                           
+       60 +| Product owner | Aniruddha presents the idea and states the b
+          +usiness rules | Marketplace connecting cooks and daily-meal cu
+          +stomers; four apps (N23) |                                    
+       61  | Delivery lead | Mitul; riders and boxes | Box returns, offli
+           ne rider app, reception-only offices (N18-N20) |
+       62 +| Final approver | The user (answered "ME" for the sponsor/app
+          +rover question, A-01) | Approves requirements and settles conf
+          +licts |                                                       
+       63 
+       64  ## 4. Scope
+       65  **In scope:**
+       63 -- Four apps: customer, cook, rider, and one for the operations
+          - team (N23, Single-voice)                                     
+       66 +- Four apps: customer, cook, rider, and one for the operations
+          + team (N23)                                                   
+       67  - Customer discovery of nearby cooks, monthly prepaid subscrip
+           tion, skip/pause/redirect, dietary needs, shared subscriptions
+           , free trial
+       68  - Cook menu, capacity, prices, weekly payout, and automatic su
+           bstitute cover
+       69  - Rider pickup/drop, delivery marking with and without network
+           , steel box tracking
+       70  - Compensation for late, wrong or missing meals with the cost
+           borne by the party at fault
+       71  - Ops visibility and early problem alerts
+       69 -- Financial records and month-end reconciliation of advance pa
+          -yments, refunds, compensation and cook payouts                
+       72 +- Financial records and month-end reconciliation of advance pa
+          +yments, credits, compensation, commission and cook payouts    
+       73 
+       74 +**Release 1 (user-confirmed, A-24):** customer core (subscribe
+          +, pay, skip/pause/redirect, free trial); cook side (menu, capa
+          +city cap, weekly payout, automatic substitute); delivery, ops 
+          +and finance (rider app with offline marking, box tracking, ops
+          + alerts, month-end reconciliation).                           
+       75 +**Later releases:** ratings and new-cook boost, compensation, 
+          +shared subscriptions. Dietary matching and cook notifications 
+          +are not yet placed (OQ-31).                                   
+       76 +                                                              
+       77  **Out of scope:**
+       78  - Platform control of cook prices (X1, D3)
+       79  - Referral reward (amount and form not decided, X2, I1); not a
+            requirement until decided
+       74 -- Anything the call did not reach (X4): customer pricing, rema
+          -ining delivery detail, timeline, budget. These are open questi
+          -ons, not scope decisions                                      
+       80 +- Anything the call did not reach (X4): remaining delivery det
+          +ail beyond the answers in section 10. Budget and timeline are 
+          +open questions, not scope decisions                           
+       81 
+       82  ## 5. Functional requirements
+       77 -Priority is proposed (MoSCoW: Must / Should / Could). Rows fla
+          -gged **Single-voice** or **Implied** need the owner's confirma
+          -tion before planning.                                         
+       78 -                                                              
+       83  | ID | Requirement | Priority (Must/Should/Could) | Source/Goa
+           l |
+       84  |----|-------------|------------------------------|-----------
+           --|
+       81 -| REQ-001 | A customer can search for home cooks near a delive
+          -ry address (distance rule TBD, Q20). | Must | G-1; N1 |       
+       82 -| REQ-002 | A customer can subscribe to a cook on a monthly ba
+          -sis. | Must | G-1; N1, D1 |                                   
+       83 -| REQ-003 | A customer pays for the monthly subscription in ad
+          -vance, before the subscription month begins. | Must | G-6; N1,
+          - D1 |                                                         
+       84 -| REQ-004 | A customer can skip a single delivery day. | Must 
+          -| G-4; N2 |                                                   
+       85 -| REQ-005 | A customer can pause deliveries for a chosen perio
+          -d (for example holidays). | Must | G-4; N2 |                  
+       86 -| REQ-006 | A customer can redirect one day's delivery to a di
+          -fferent address (for example another office). | Must | G-4; N3
+          - |                                                            
+       87 -| REQ-007 | The system accepts or rejects a skip, pause or red
+          -irect request by comparing the request time with a notice cut-
+          -off. The cut-off value and exceptions are TBD (C1, Q4). | Must
+          - | G-4; N4, K3 |                                              
+       88 -| REQ-008 | The customer is not charged for a delivery day tha
+          -t was skipped or paused by an accepted request. How this is re
+          -turned (refund or credit) is TBD (Q5). | Must | G-4; N5, C2 | 
+       89 -| REQ-009 | The customer is not charged for a scheduled meal t
+          -hat was not delivered. How this is returned is TBD (Q5). | Mus
+          -t | G-4; N5, C2 |                                             
+       90 -| REQ-010 | A customer can record dietary restrictions (allerg
+          -ies such as peanut; Jain: no onion, no garlic). | Must | G-2; 
+          -N6 |                                                          
+       91 -| REQ-011 | The system does not assign a customer a meal that 
+          -conflicts with their recorded dietary restrictions. Matching m
+          -ethod and responsibility are TBD (Q9). | Must | G-2; N6 |     
+       92 -| REQ-012 | One subscription can be shared by more than one pe
+          -rson (flatmates or a family). Rules are TBD (Q10). | Should | 
+          -G-1; N7 |                                                     
+       93 -| REQ-013 | A new customer receives a free trial. Length and c
+          -ontent are TBD (Q12). | Must | G-7; N9, D5 |                  
+       94 -| REQ-014 | The system allows each customer only one free tria
+          -l. How a repeat customer is recognised is TBD (C5, Q12). | Mus
+          -t | G-7; N9, M6, P9, C5 |                                     
+       95 -| REQ-015 | A customer can rate a cook. **Single-voice.** | Co
+          -uld | G-1; N16 |                                              
+       96 -| REQ-016 | The system gives cooks with better ratings more or
+          -ders while still giving new cooks a chance to receive orders. 
+          -The balance is undefined (C7, Q13). **Single-voice.** | Could 
+          -| G-1; N16, C7, I3 |                                          
+       97 -| REQ-017 | A customer receives compensation when a meal is de
+          -livered late. Amount and limits TBD (Q8). **Single-voice.** | 
+          -Should | G-4; N10 |                                           
+       98 -| REQ-018 | A customer receives compensation when a meal is wr
+          -ong. Amount and limits TBD (Q8). **Single-voice.** | Should | 
+          -G-4; N10 |                                                    
+       99 -| REQ-019 | A customer receives compensation when a meal is no
+          -t delivered. Amount and limits TBD (Q8). **Single-voice.** | S
+          -hould | G-4; N10 |                                            
+      100 -| REQ-020 | For each compensated incident, the system records 
+          -which party was at fault (cook, rider or platform). How fault 
+          -is decided is TBD (C6, Q8). **Single-voice.** | Should | G-4; 
+          -N10, C6 |                                                     
+      101 -| REQ-021 | The system charges the cost of compensation to the
+          - party recorded as at fault. **Single-voice.** | Should | G-4;
+          - N10 |                                                        
+      102 -| REQ-022 | A cook can publish a menu for the week. | Must | G
+          --1; N11 |                                                     
+      103 -| REQ-023 | A cook can declare the number of meals they can pr
+          -epare (period, such as per day or per week, TBD, OQ-25). | Mus
+          -t | G-3; N12 |                                                
+      104 -| REQ-024 | The system never assigns a cook more meals than th
+          -e cook's declared capacity, including when assigning a substit
+          -ute cook. | Must | G-3; N12, K2, M5, P3 |                     
+      105 -| REQ-025 | A cook can set and change their own meal prices. H
+          -ow a price change affects prepaid subscribers is TBD (Q11). **
+          -Single-voice** (stated twice by one speaker, D3). | Must | G-1
+          -; N15, D3, K4 |                                               
+      106 -| REQ-026 | The system pays each cook weekly. **Single-voice**
+          - (D2). | Must | G-6; N14, D2 |                                
+      107 -| REQ-027 | A cook can report that they cannot cook on a given
+          - day (for example illness, gas cylinder finished, festival). *
+          -*Implied** from the substitution need. | Must | G-2; N13, P4 |
+      108 -| REQ-028 | When a cook cannot cook on a day, the system arran
+          -ges a meal for each affected customer from another cook, witho
+          -ut manual phone calls. Selection rules, price difference and t
+          -he no-substitute case are TBD (Q6). | Must | G-2; N8, N13, P4 
+          -|                                                             
+      109 -| REQ-029 | The system notifies a cook of skips, pauses, redir
+          -ects and substitutions that change their orders, in time for t
+          -he cook's market trip. Timing is TBD. **Implied** from "cooks 
+          -go to the market early". | Should | G-1; K3, P5 |             
+      110 -| REQ-030 | A rider can see the pickups (kitchens) and drops (
+          -customers) assigned to them for the day. Who assigns riders is
+          - TBD (OQ-26). | Must | G-2; N17 |                             
+      111 -| REQ-031 | A rider can mark a delivery as completed. | Must |
+          - G-2; N20 |                                                   
+      112 -| REQ-032 | A rider can mark a delivery as completed while the
+          -re is no network connection. | Must | G-2; N20, K7, P8 |      
+      113 -| REQ-033 | The rider app shows the rider whether each deliver
+          -y mark has been recorded by the system. | Must | G-2; N20, P8 
+          -|                                                             
+      114 -| REQ-034 | The system can record a delivery handed over at an
+          - office reception instead of to the customer. Proof required i
+          -s TBD (Q15). **Implied.** | Should | G-2; N19, K6, P7 |       
+      115 -| REQ-035 | The system records which customer holds each steel
+          - box. Deposit and loss rules are TBD (Q14). **Implied.** | Sho
+          -uld | G-8; N18, P6 |                                          
+      116 -| REQ-036 | The system records when an empty steel box is retu
+          -rned. **Implied.** | Should | G-8; N18, P6 |                  
+      117 -| REQ-037 | The ops team can see the steel boxes not yet retur
+          -ned. **Implied.** | Should | G-8; N18, P6 |                   
+      118 -| REQ-038 | The system records a time for each stage of a meal
+          - (ready at kitchen, picked up, delivered), so a delay can be a
+          -ttributed to kitchen or rider. **Implied** from the blame disp
+          -ute. | Should | G-4, G-5; P10, C6 |                           
+      119 -| REQ-039 | The system alerts the ops team to a problem with a
+          - delivery before the customer contacts the service. What count
+          -s as a problem is TBD (Q17). | Must | G-5; N21, M4, P11 |     
+      120 -| REQ-040 | The ops team can see the status of every meal sche
+          -duled for the day. **Implied** from the ops-app ask and the ne
+          -ed to replace WhatsApp groups. | Should | G-1, G-5; N21, N23, 
+          -P11 |                                                         
+      121 -| REQ-041 | The system records every payment received from cus
+          -tomers. | Must | G-6; N22 |                                   
+      122 -| REQ-042 | The system records every refund, credit and compen
+          -sation paid to customers. | Must | G-6; N22 |                 
+      123 -| REQ-043 | The system records every payout to cooks. | Must |
+          - G-6; N22, N14 |                                              
+      124 -| REQ-044 | The system produces a month-end report that reconc
+          -iles payments received against refunds, credits, compensation 
+          -and cook payouts, to the rupee. Report format TBD (Q18). | Mus
+          -t | G-6; N22, M3, K8 |                                        
+      125 -| REQ-045 | The system calculates the platform commission on e
+          -very meal. Transcript says "permission", read as commission; r
+          -ate TBD (Q11). **Single-voice**, to confirm. | Should | G-6; D
+          -4 |                                                           
+       85 +| REQ-001 | A customer can search for home cooks within a deli
+          +very distance limit of their address. The limit is set by deli
+          +very time (A-20); value TBD. | Must, R1 | G-1; N1, A-20 |     
+       86 +| REQ-002 | A customer can subscribe to a cook of their choice
+          + on a monthly basis. | Must, R1 | G-1; N1, D1, A-13 |         
+       87 +| REQ-003 | A customer pays for the monthly subscription in ad
+          +vance, before the subscription month begins. | Must, R1 | G-6;
+          + N1, D1 |                                                     
+       88 +| REQ-004 | A customer can skip a single delivery day. | Must,
+          + R1 | G-4; N2 |                                               
+       89 +| REQ-005 | A customer can pause deliveries for a chosen perio
+          +d (for example holidays). | Must, R1 | G-4; N2 |              
+       90 +| REQ-006 | A customer can redirect one day's delivery to a di
+          +fferent address (for example another office). | Must, R1 | G-4
+          +; N3 |                                                        
+       91 +| REQ-007 | The system treats a skip, pause or redirect reques
+          +t as on time only if it is made at least 6 hours before the sc
+          +heduled delivery. | Must, R1 | G-4; N4, C1, A-04 |            
+       92 +| REQ-008 | The customer is not charged for a delivery day ski
+          +pped or paused by an on-time request; the amount is returned a
+          +s a credit on the next monthly subscription. | Must, R1 | G-4;
+          + N5, C2, A-05 |                                               
+       93 +| REQ-009 | The customer is not charged for a scheduled meal t
+          +hat was not delivered (including a day with no substitute cook
+          +); the amount is returned as a credit on the next monthly subs
+          +cription. | Must, R1 | G-4; N5, C2, A-05, A-06 |              
+       94 +| REQ-010 | A customer can record dietary restrictions (allerg
+          +ies such as peanut; Jain: no onion, no garlic). | Must, R? | G
+          +-2; N6 |                                                      
+       95 +| REQ-011 | The system does not offer or assign a customer a d
+          +ish whose cook-set tags conflict with the customer's recorded 
+          +dietary restrictions. The cook is responsible for the tags bei
+          +ng correct (A-09). | Must, R? | G-2; N6, A-09 |               
+       96 +| REQ-012 | One subscription can be shared by several people u
+          +nder one account and one payer, with several meals per day and
+          + one delivery address. | Should, Later | G-1; N7, A-10, A-24 |
+       97 +| REQ-013 | A new customer receives a free trial. Length and c
+          +ontent are TBD (OQ-12). | Must, R1 | G-7; N9, D5 |            
+       98 +| REQ-014 | The system allows each phone number only one free 
+          +trial. | Must, R1 | G-7; N9, M6, P9, C5, A-12 |               
+       99 +| REQ-015 | A customer can rate a cook. | Could, Later | G-1; 
+          +N16, A-24 |                                                   
+      100 +| REQ-016 | The cook listing gives new cooks a visible boost (
+          +form, such as a "new" badge or higher position, TBD) so they c
+          +an receive orders. | Could, Later | G-1; N16, C7, I3, A-13, A-
+          +24 |                                                          
+      101 +| REQ-017 | A customer receives a full meal credit when a meal
+          + is delivered late. | Should, Later | G-4; N10, A-08, A-24 |  
+      102 +| REQ-018 | A customer receives a full meal credit when a meal
+          + is wrong. | Should, Later | G-4; N10, A-08, A-24 |           
+      103 +| REQ-019 | A customer receives a full meal credit when a meal
+          + is not delivered. | Should, Later | G-4; N10, A-08, A-24 |   
+      104 +| REQ-020 | For each compensated incident, the system records 
+          +which party was at fault (cook or rider), decided from the rec
+          +orded stage times: the kitchen if the meal was not ready on ti
+          +me, the rider if the meal was ready on time but picked up or d
+          +elivered late. | Should, Later | G-4; N10, C6, A-08, A-24 |   
+      105 +| REQ-021 | The system charges the cost of compensation to the
+          + party recorded as at fault. How the cost is charged to a ride
+          +r is TBD (OQ-08). | Should, Later | G-4; N10, A-24 |          
+      106 +| REQ-022 | A cook can publish a menu for the week. | Must, R1
+          + | G-1; N11 |                                                 
+      107 +| REQ-023 | A cook can declare the number of meals they can pr
+          +epare per day, with a default for each weekday. | Must, R1 | G
+          +-3; N12, A-25 |                                               
+      108 +| REQ-024 | The system never assigns a cook more meals than th
+          +e cook's declared daily capacity, including when assigning a s
+          +ubstitute cook. | Must, R1 | G-3; N12, K2, M5, P3 |           
+      109 +| REQ-025 | A cook can set and change their own meal prices. H
+          +ow a price change affects prepaid subscribers is TBD (OQ-11). 
+          +| Must, R1 | G-1; N15, D3, K4 |                               
+      110 +| REQ-026 | The system pays each cook weekly, by bank transfer
+          +. | Must, R1 | G-6; N14, D2, A-18 |                           
+      111 +| REQ-027 | A cook can report that they cannot cook on a given
+          + day (for example illness, gas cylinder finished, festival). *
+          +*Implied** from the substitution need. | Must, R1 | G-2; N13, 
+          +P4 |                                                          
+      112 +| REQ-028 | When a cook cannot cook on a day, the system arran
+          +ges a meal for each affected customer from the nearest other c
+          +ook who matches the customer's diet and has spare declared cap
+          +acity, without manual phone calls. Who pays any price differen
+          +ce is TBD (OQ-06). | Must, R1 | G-2; N8, N13, P4, A-06 |      
+      113 +| REQ-029 | The system notifies a cook of skips, pauses, redir
+          +ects and substitutions that change their orders, in time for t
+          +he cook's market trip. Timing is TBD. **Implied** from "cooks 
+          +go to the market early". | Should, R? | G-1; K3, P5 |         
+      114 +| REQ-030 | A rider can see the pickups (kitchens) and drops (
+          +customers) assigned to them for the day. | Must, R1 | G-2; N17
+          + |                                                            
+      115 +| REQ-031 | A rider can mark a delivery as completed. | Must, 
+          +R1 | G-2; N20 |                                               
+      116 +| REQ-032 | A rider can mark a delivery as completed while the
+          +re is no network connection. | Must, R1 | G-2; N20, K7, P8, A-
+          +16 |                                                          
+      117 +| REQ-033 | The rider app shows the rider whether each mark is
+          + saved only on the phone or recorded by the system. | Must, R1
+          + | G-2; N20, P8, A-16 |                                       
+      118 +| REQ-034 | A rider can record a delivery handed over at an of
+          +fice reception, marked with a photo or the receiver's name. | 
+          +Should, R1 | G-2; N19, K6, P7, A-15 |                         
+      119 +| REQ-035 | The system records which customer holds each steel
+          + box. **Implied.** | Should, R1 | G-8; N18, P6 |              
+      120 +| REQ-036 | The system records when an empty steel box is retu
+          +rned. **Implied.** | Should, R1 | G-8; N18, P6 |              
+      121 +| REQ-037 | The ops team can see the steel boxes not yet retur
+          +ned. **Implied.** | Should, R1 | G-8; N18, P6 |               
+      122 +| REQ-038 | The system records a time for each stage of a meal
+          + (ready at kitchen, picked up, delivered), so a delay can be a
+          +ttributed to kitchen or rider and lateness can be alerted. | S
+          +hould, R1 | G-4, G-5; P10, C6, A-08 |                         
+      123 +| REQ-039 | The system alerts the ops team when a cook reports
+          + being unable to cook. | Must, R1 | G-5; N21, M4, P11, A-17 | 
+      124 +| REQ-040 | The ops team can see the status of every meal sche
+          +duled for the day. **Implied** from the ops-app ask and the ne
+          +ed to replace WhatsApp groups. | Should, R1 | G-1, G-5; N21, N
+          +23, P11 |                                                     
+      125 +| REQ-041 | The system records every payment received from cus
+          +tomers. | Must, R1 | G-6; N22 |                               
+      126 +| REQ-042 | The system records every credit and compensation g
+          +iven to customers. | Must, R1 | G-6; N22 |                    
+      127 +| REQ-043 | The system records every payout to cooks. | Must, 
+          +R1 | G-6; N22, N14 |                                          
+      128 +| REQ-044 | The system produces a month-end report, as a downl
+          +oadable file, that reconciles payments received against credit
+          +s, compensation, commission and cook payouts, to the rupee. | 
+          +Must, R1 | G-6; N22, M3, K8, A-18 |                           
+      129 +| REQ-045 | The system deducts the platform commission from th
+          +e cook's price on every meal; the customer pays the cook's pri
+          +ce. Rate TBD (OQ-11). | Must, R1 | G-6; D4, A-11 |            
+      130 +| REQ-046 | A customer is charged for a delivery day skipped a
+          +fter the cut-off. | Must, R1 | G-4; N4, C2, A-05 |            
+      131 +| REQ-047 | The system alerts the ops team when no substitute 
+          +cook is found for a customer's meal. | Must, R1 | G-5; N13, A-
+          +06, A-17 |                                                    
+      132 +| REQ-048 | A cook can tag each dish with its allergens and it
+          +s diet type (for example Jain). | Must, R? | G-2; N6, A-09 |  
+      133 +| REQ-049 | The system charges a refundable deposit per steel 
+          +box to the customer holding it. Amount and boxes per customer 
+          +TBD (OQ-14). | Should, R1 | G-8; N18, P6, A-14 |              
+      134 +| REQ-050 | A rider can record collecting an empty steel box o
+          +n the next delivery to the customer. | Should, R1 | G-8; N18, 
+          +A-14 |                                                        
+      135 +| REQ-051 | A rider can mark a pickup at a kitchen while there
+          + is no network connection. | Must, R1 | G-2; N20, K7, A-16 |  
+      136 +| REQ-052 | A rider can record a steel box return while there 
+          +is no network connection. | Should, R1 | G-8; N20, K7, A-16 | 
+      137 +| REQ-053 | The system alerts the ops team when a pickup or de
+          +livery is running late against the 12:30 pm delivery window. L
+          +ateness threshold for pickups TBD (OQ-17). | Must, R1 | G-5; N
+          +21, A-07, A-17 |                                              
+      138 +| REQ-054 | The system alerts the ops team when a rider is off
+          +line, or a delivery mark stays unsynced, beyond a set time. Ti
+          +me TBD (OQ-16). | Should, R1 | G-5; N21, P8, A-17 |           
+      139 +| REQ-055 | The system proposes rider routes (pickups and drop
+          +s) from the day's orders. | Should, R1 | G-2; N17, A-26 |     
+      140 +| REQ-056 | The ops team can adjust the rider routes the syste
+          +m proposes. | Should, R1 | G-2; N17, A-26 |                   
+      141 +| REQ-057 | The ops team can register a cook, recording identi
+          +ty and the kitchen check. | Must, R1 | G-1; A-22 |            
+      142 +| REQ-058 | The customer is charged the cook's listed price fo
+          +r each meal. | Must, R1 | G-6; D3, A-11 |                     
+      143 +| REQ-059 | The cook listing order reflects cook ratings. **Im
+          +plied** from "good cooks should get more orders". | Could, Lat
+          +er | G-1; N16, A-24 |                                         
+      144 
+      145  ## 6. Non-functional requirements
+      128 -The call set no numeric targets for any non-functional quality
+          -. "TBD" means the team must supply a number; none is assumed h
+          -ere.                                                          
+      146 +Numeric targets are deferred to `/module-specs` by the user's 
+          +choice (A-29). "TBD" means a number is still to be supplied; n
+          +one is assumed here.                                          
+      147 
+      148  | ID | Category (perf, security, availability, compliance, ...
+           ) | Requirement | Target |
+      149  |----|----------|-------------|--------|
+      132 -| NFR-001 | Performance / scale | The service supports the lau
+          -nch volume of cooks and subscribers (K1) | 15 cooks and 2,000 
+          -subscribers (disputed, C3); peak concurrent use and growth hea
+          -droom TBD |                                                   
+      133 -| NFR-002 | Availability / resilience | The rider app keeps wo
+          -rking with no network, and a delivery mark made offline is not
+          - lost (K7, P8) | 0 lost delivery marks; longest supported offl
+          -ine period TBD (Q16) |                                        
+      150 +| NFR-001 | Performance / scale | The service supports the lau
+          +nch volume of cooks and subscribers (K1, A-03) | 15 cooks and 
+          +2,000 subscribers at launch; 50 cooks in a later phase; peak c
+          +oncurrent use and the later subscriber count TBD |            
+      151 +| NFR-002 | Availability / resilience | The rider app keeps wo
+          +rking with no network; marks made offline are saved on the pho
+          +ne, sync when the network returns, and are not lost (K7, P8, A
+          +-16) | 0 lost delivery marks; longest supported offline period
+          + and sync conflict rules TBD (OQ-16) |                        
+      152  | NFR-003 | Data integrity | A cook's declared capacity limit
+           holds when several orders, skips and substitutions happen at t
+           he same time (REQ-024) | 0 capacity violations |
+      153  | NFR-004 | Financial accuracy | Money amounts are exact and e
+           very movement is reconcilable (M3, K8) | 0 rupees unexplained
+           difference at month end |
+      136 -| NFR-005 | Performance / timeliness | Meals reach customers b
+          -efore lunch (N17); "before lunch" is not defined as a time | D
+          -elivery cut-off time TBD (Q7) |                               
+      137 -| NFR-006 | Security / privacy | Customer data (addresses, all
+          -ergies, payment details) is protected (not discussed, Q23) | T
+          -BD |                                                          
+      138 -| NFR-007 | Compliance | Applicable food-safety, licensing, pa
+          -yment and data-protection duties are met (not discussed, Q9, Q
+          -23) | TBD |                                                   
+      154 +| NFR-005 | Performance / timeliness | Meals reach customers b
+          +y the end of the lunch delivery window (A-07) | Delivery by 12
+          +:30 pm on working days (Monday to Friday excluding public holi
+          +days) |                                                       
+      155 +| NFR-006 | Security / privacy | Customer data (addresses, all
+          +ergies, contact details) is collected only as needed and prote
+          +cted; payment details are held by the payment provider, not by
+          + the platform (A-23) | Meets India's data-protection law; lega
+          +l review before launch (OQ-23); other targets TBD |           
+      156 +| NFR-007 | Compliance | Applicable food-safety, licensing, pa
+          +yment and data-protection duties are met (Q9, A-23) | Food-saf
+          +ety and licensing duties TBD (OQ-09) |                        
+      157  | NFR-008 | Auditability | Every money movement and every faul
+           t decision can be traced to the event that caused it (Implied
+           from M3, C6) | 100% of money movements and compensation decisi
+           ons traceable |
+      140 -| NFR-009 | Availability | The service is available when custo
+          -mers, cooks, riders and ops need it, given the daily lunch pro
+          -mise (D6); not discussed | TBD |                              
+      141 -| NFR-010 | Cost | Budget for build and run (not discussed, Q2
+          -) | TBD |                                                     
+      158 +| NFR-009 | Availability | The service is available when custo
+          +mers, cooks, riders and ops need it, given the daily lunch pro
+          +mise (D6) | TBD (A-29) |                                      
+      159 +| NFR-010 | Cost | Budget for build and run (Q2) | TBD (OQ-02)
+          + |                                                            
+      160 +| NFR-011 | Localisation | The cook and rider apps are availab
+          +le in English and a local language (A-19) | Which local langua
+          +ge TBD (OQ-19); languages for the customer and ops apps TBD | 
+      161 
+      162  ## 7. Technical constraints
+      144 -Answered by the user on 2026-12-17 (recommended options chosen
+          - where noted).                                                
+      145 -- Language/framework: TypeScript across backend and apps (chos
+          -en). The specific mobile, web and backend frameworks are TBD. 
+      163 +Answered by the user on 2026-12-17.                           
+      164 +- Language/framework: TypeScript across backend and apps (chos
+          +en). The specific mobile, web and backend frameworks are TBD, 
+          +to be decided in `/plan-from-requirements`.                   
+      165  - App platforms: mobile apps for customer, cook and rider; a w
+           eb app for the ops team (chosen). Mobile is needed for the off
+           line rider case (K7).
+      147 -- Hosting/cloud: TBD                                          
+      148 -- Data stores: TBD                                            
+      149 -- Integrations/external systems: payment gateway for advance p
+          -ayment, refunds and cook payouts (chosen; provider TBD). Messa
+          -ging (SMS, WhatsApp, push) and maps/geolocation were not selec
+          -ted; they are unconfirmed, see OQ-28. Accounting-software expo
+          -rt: not selected.                                             
+      150 -- Existing systems to reuse: WhatsApp groups and manual calls 
+          -are used in the pilot; the transcript also hints at an existin
+          -g rider app that hangs offline (C4, Q16). What exists is uncon
+          -firmed (Q21).                                                 
+      151 -- Compliance: TBD (food safety, payments, data protection), se
+          -e Q9 and Q23.                                                 
+      166 +- Hosting/cloud: no company standard or existing contract; a m
+          +anaged cloud, decided in planning (A-27).                     
+      167 +- Data stores: a relational database is the starting preferenc
+          +e, to be confirmed in planning (A-27).                        
+      168 +- Integrations/external systems: payment gateway for customer 
+          +UPI and card payments, refunds/credits and cook bank-transfer 
+          +payouts (provider TBD); WhatsApp messaging (chosen in A-28). P
+          +ush notifications, SMS and maps/geolocation were not selected;
+          + see OQ-28.                                                   
+      169 +- Existing systems to reuse: WhatsApp groups and manual calls 
+          +are used in the pilot; the transcript also hints at an existin
+          +g rider app that hangs offline (C4). Whether any app exists is
+          + unconfirmed (OQ-21).                                         
+      170 +- Compliance: India's data-protection law; payment details hel
+          +d by the payment provider (A-23). Food-safety and licensing du
+          +ties TBD.                                                     
+      171 
+      172  ## 8. Assumptions
+      154 -- "Customer pays only for what they get" (N5) means a refund o
+          -r credit for undelivered days; the mechanism is not defined (C
+          -2, Q5).                                                       
+      155 -- Customers, cooks, riders and ops users have accounts. The ca
+          -ll did not discuss sign-up, cook onboarding or verification (Q
+          -22), so no requirements are written for them yet.             
+      156 -- The transcript terms were read as: "writers" = riders, "perm
+          -ission" = commission, "launch" = lunch, "energies" = allergies
+          -, "jane" = Jain (summary section 13). To be confirmed.        
+      157 -- All launch-scale figures are taken from Aniruddha ("fifteen 
+          -cooks, two thousand subscribers") pending the dispute (C3).   
+      158 -- A "working day" is undefined (Q7); the daily-lunch guarantee
+          - is treated as applying to working days only.                 
+      173 +- A "working day" is Monday to Friday excluding public holiday
+          +s, and lunch delivery ends at 12:30 pm (user answer A-07).    
+      174 +- Customers, cooks, riders and ops users have accounts. Sign-u
+          +p for customers was not discussed. Cooks are registered by the
+          + ops team (A-22).                                             
+      175 +- Credits are applied to the next monthly subscription (A-05).
+          + Whether credits expire, and what happens to a credit when a s
+          +ubscription ends, is not defined (OQ-05).                     
+      176 +- Compensation is a full meal credit (A-08); whether it is app
+          +lied the same way as skip credits is assumed, to be confirmed.
+      177 +- Transcript terms were read as: "writers" = riders, "permissi
+          +on" = commission, "launch" = lunch, "energies" = allergies, "j
+          +ane" = Jain (summary section 13).                             
+      178 +- The launch figure of 15 cooks and 2,000 subscribers (about 1
+          +33 subscribers per cook) is taken from the user's answer A-03 
+          +and flagged as a risk.                                        
+      179 
+      180  ## 9. Risks
+      181  | Risk | Impact | Mitigation |
+      182  |------|--------|------------|
+      163 -| Launch scale is disputed (15 vs 50 cooks, C3; 2,000 subscrib
+          -ers over 15 cooks is about 133 per cook) | Wrong sizing; capac
+          -ity cap (REQ-024) may make the guaranteed lunch impossible | S
+          -ettle Q3 before `/plan-from-requirements` |                   
+      164 -| Daily lunch guarantee (D6) against hard cook capacity (K2) a
+          -nd an unsolved no-substitute case (Q6) | Promise broken when n
+          -o cook can cover | Define the fallback with Rahul and Aniruddh
+          -a (Q6) |                                                      
+      165 -| "Pay only for what you get" with advance payment and spent i
+          -ngredients is unresolved (C2) | Disputes, finance mismatch, co
+          -oks losing money | Define refund/credit rules and who absorbs 
+          -spent ingredients (Q5) before specs |                         
+      166 -| Notice cut-off is argued both ways (C1) | Either cooks lose 
+          -money or customers leave | Set cut-off and exception rule with
+          - named owners (Q4) |                                          
+      167 -| Fault attribution between kitchen and rider is undefined (C6
+          -) | Compensation disputes; cost charged to the wrong party | D
+          -efine evidence and rules (Q8); REQ-038 captures the timeline |
+      168 -| Offline rider app: marks made offline may be lost or conflic
+          -t (P8) | Deliveries unconfirmed; compensation disputes | Defin
+          -e offline actions and sync rules (Q16); NFR-002 |             
+      169 -| Dietary and allergy mistakes (N6) with undefined responsibil
+          -ity | Customer harm and liability | Clarify duties and any foo
+          -d-safety rules (Q9) |                                         
+      170 -| Many rules are Single-voice (N10, N14, N15, N16, N23) | Buil
+          -ding on unconfirmed rules | Confirm with a second stakeholder 
+          -(OQ-30) |                                                     
+      171 -| Free-trial abuse cannot be prevented until "same customer" i
+          -s defined (C5) | Repeat trials continue | Decide identificatio
+          -n method (Q12) |                                              
+      172 -| Cooks (aunties, retired people) and riders may need simple, 
+          -low-effort apps (inferred from how users were described, not s
+          -tated) | Low adoption | Confirm languages and user needs (Q19)
+          -; validate during `/module-specs` |                           
+      183 +| Launch is 15 cooks for 2,000 subscribers, about 133 meals pe
+          +r cook per day (A-03) | Capacity cap (REQ-024) may be hit cons
+          +tantly; the daily lunch promise may fail | Confirm real daily 
+          +capacity per cook (OQ-25 is answered as "per day"; values stil
+          +l needed) and the plan for reaching 50 cooks |                
+      184 +| The 6-hour cut-off (A-04) for a 12:30 pm delivery is about 6
+          +:30 am, but cooks shop early (K3) | Cooks may have already bou
+          +ght ingredients; late skips cost cooks | Customers pay for lat
+          +e skips (A-05); confirm with Rahul whether 6 hours is enough, 
+          +and whether the cook is paid for late-skipped meals (OQ-04) | 
+      185 +| Daily lunch guarantee (D6) against hard cook capacity (K2); 
+          +when no substitute exists the customer gets a credit (A-06) | 
+          +The promise is broken on those days | Track no-substitute case
+          +s through the ops alert (REQ-047); revisit if they are frequen
+          +t |                                                           
+      186 +| Full meal credit for every late, wrong or missing meal (A-08
+          +) with the party at fault bearing the cost | Large compensatio
+          +n volume; disputes over "ready on time" | Define "ready on tim
+          +e" and pickup thresholds (OQ-08); compensation is in a later r
+          +elease |                                                      
+      187 +| Commission is deducted from the cook's price (A-11), so cook
+          +s receive less than their listed price | Cook dissatisfaction 
+          +in a business that already lost two cooks in the pilot | Show 
+          +cooks their net payout clearly; confirm the commission rate (O
+          +Q-11) |                                                       
+      188 +| Offline rider app: marks made offline may conflict on sync (
+          +P8) | Deliveries unconfirmed; compensation disputes | Define s
+          +ync rules (OQ-16); NFR-002 |                                  
+      189 +| Dietary and allergy mistakes (N6); cook is responsible (A-09
+          +) but food-safety duties are undefined | Customer harm and lia
+          +bility | Clarify food-safety and licensing duties (OQ-09) |   
+      190 +| Free trial identified by phone number only (A-12) | A second
+          + SIM allows repeat trials | Accept for release 1, or add a sec
+          +ond check later |                                             
+      191 +| WhatsApp is the only messaging channel selected (A-28), and 
+          +it is the tool the team wanted to move away from (P11) | Confu
+          +sion between WhatsApp as a notification channel and WhatsApp g
+          +roups as the coordination tool | Confirm the intended use (OQ-
+          +28) |                                                         
+      192 +| Maps/geolocation were not selected, but nearby-cook search (
+          +REQ-001) and route proposal (REQ-055) need location data | Fea
+          +tures cannot be built without it | Decide in OQ-28 |          
+      193 +| Budget, timeline and pilot facts are still unknown | Plannin
+          +g cannot be sized | Close OQ-02 and OQ-21 before `/plan-from-r
+          +equirements` |                                                
+      194  | Discovery came from a single, short, auto-transcribed call t
+           hat ended abruptly | Gaps and mis-transcriptions | Hold the fo
+           llow-up call (A1) and confirm interpreted terms |
+      195 
+      196  ## 10. Open questions
+      176 -Rows OQ-01 to OQ-24 carry discovery questions Q1 to Q24 one-to
+          --one (the discovery contradictions are mapped to the question 
+          -that resolves them: C1 to Q4, C2 to Q5, C3 to Q3, C4 to Q21/Q1
+          -6, C5 to Q12, C6 to Q8, C7 to Q13). None are resolved here. OQ
+          --25 onward are new. "Needed by" is proposed.                  
+      197 +**Answered on 2026-12-17** (applied in sections 2 to 9). "A-nn
+          +" matches the open question number; discovery references in br
+          +ackets.                                                       
+      198 
+      199 +| # | Answer |                                                
+      200 +|---|--------|                                                
+      201 +| A-01 | Final approver: the user (answered "ME") (Q1) |      
+      202 +| A-03 | 15 cooks at launch growing to 50 later; 2,000 subscri
+          +bers at launch; later subscriber count unknown (Q3, C3) |     
+      203 +| A-04 | Cut-off: 6 hours before delivery (Q4, C1) |          
+      204 +| A-05 | Skip/missed-meal refund is a credit on next month's s
+          +ubscription; the customer pays for late skips (after the cut-o
+          +ff) (Q5, C2) |                                                
+      205 +| A-06 | Substitute: nearest cook with matching diet and spare
+          + declared capacity; with no substitute, ops is alerted and the
+          + customer is credited for the day (Q6) |                      
+      206 +| A-07 | Working day = Monday to Friday excluding public holid
+          +ays; delivery window ends 12:30 pm (Q7) |                     
+      207 +| A-08 | Fault decided from recorded timestamps (ready, picked
+          + up, delivered); compensation = full meal credit for late, wro
+          +ng and missing (Q8, C6) |                                     
+      208 +| A-09 | Cook tags each dish, system matches, cook is responsi
+          +ble (Q9) |                                                    
+      209 +| A-10 | Shared subscription: one account and payer, several m
+          +eals per day, one delivery address (Q10) |                    
+      210 +| A-11 | Commission deducted from the cook's price; customer p
+          +ays the cook's price (Q11, D4) |                              
+      211 +| A-12 | Free trial: one per phone number (Q12, C5) |         
+      212 +| A-13 | Customer picks a cook from nearby cooks; new cooks ge
+          +t a visible boost in the listing (Q13, C7) |                  
+      213 +| A-14 | Refundable deposit per steel box; rider collects the 
+          +empty on the next delivery (Q14) |                            
+      214 +| A-15 | Reception: rider hands over and marks with a photo or
+          + the receiver's name (Q15) |                                  
+      215 +| A-16 | Offline rider app: pickups, drops and box returns can
+          + be marked offline, sync later, and show "saved on phone" unti
+          +l synced (Q16) |                                              
+      216 +| A-17 | Ops alerts: cook cannot cook or no substitute; pickup
+          + or delivery late against 12:30 pm; rider offline or mark unsy
+          +nced past a set time (Q17) |                                  
+      217 +| A-18 | Finance: UPI and cards for customers, bank transfer f
+          +or weekly cook payouts, month-end report as a downloadable fil
+          +e (Q18) |                                                     
+      218 +| A-19 | Languages: English plus a local language for the cook
+          + and rider apps (Q19) |                                       
+      219 +| A-20 | Launch area: one city, a few areas around the 15 kitc
+          +hens, distance limit set by delivery time (Q20) |             
+      220 +| A-22 | Cooks onboarded by hand by the ops team: ID, kitchen 
+          +check, first menu (Q22) |                                     
+      221 +| A-23 | Privacy: follow India's data-protection law, collect 
+          +only needed data, payment details held by the payment provider
+          + (Q23) |                                                      
+      222 +| A-24 | Release 1: customer core, cook side, delivery/ops/fin
+          +ance. Later: ratings and new-cook boost, compensation, shared 
+          +subscriptions (Q24) |                                         
+      223 +| A-25 | Cook capacity is per day, with a default for each wee
+          +kday (new) |                                                  
+      224 +| A-26 | System proposes rider routes; ops can adjust (new) | 
+      225 +| A-27 | Hosting and data stores: no standard; managed cloud a
+          +nd relational database, decided in planning (new) |           
+      226 +| A-28 | Messaging: WhatsApp (new) |                          
+      227 +| A-29 | Numeric targets are set in `/module-specs` (new) |   
+      228 +| A-30 | Single-voice items (N10, N14, N15, N16, N23, D4) conf
+          +irmed as agreed requirements (new) |                          
+      229 +                                                              
+      230 +**Still open**                                                
+      231 +                                                              
+      232  | # | Question | Owner | Needed by |
+      233  |---|----------|-------|-----------|
+      180 -| OQ-01 | Who is the sponsor and final approver, and what is e
+          -ach person's role? (Q1) | Aniruddha, Vandith | Before plan |  
+      181 -| OQ-02 | Target date and budget? (Q2) | Aniruddha | Before pl
+          -an |                                                          
+      182 -| OQ-03 | Is launch scale 15 or 50 cooks? At 15 cooks and 2,00
+          -0 subscribers that is about 133 subscribers per cook; is that 
+          -right? (Q3, C3) | Aniruddha, Rahul | Before plan |            
+      183 -| OQ-04 | What are the cut-off times for skip, pause and redir
+          -ect, and what exceptions exist (for example illness)? (Q4, C1)
+          - | Rahul, Aniruddha | Before specs |                          
+      184 -| OQ-05 | How are refunds or credits calculated for skipped da
+          -ys, cook-cancelled days and compensation, and who absorbs spen
+          -t ingredient cost? (Q5, C2) | Shatakshi, Aniruddha | Before sp
+          -ecs |                                                         
+      185 -| OQ-06 | How is a substitute cook chosen (diet match, area, s
+          -pare capacity)? Who pays any price difference? What if none is
+          - available, given the "guaranteed" promise? (Q6) | Rahul | Bef
+          -ore specs |                                                   
+      186 -| OQ-07 | What counts as a "working day"? What time is "before
+          - lunch"? (Q7) | Aniruddha, Mitul | Before specs |             
+      187 -| OQ-08 | How is fault decided between kitchen and rider, what
+          - proof is used, and what compensation amounts or limits apply?
+          - (Q8, C6) | Aniruddha, Mitul, Rahul | Before specs |          
+      188 -| OQ-09 | How are allergens and Jain preferences matched to co
+          -oks and menus, and who is responsible? Any food-safety or lice
+          -nsing duties? (Q9) | Aniruddha | Before specs |               
+      189 -| OQ-10 | How does a shared subscription work (number of peopl
+          -e, one or more meals a day, who pays, delivery addresses)? (Q1
+          -0) | Aniruddha | Before specs |                               
+      190 -| OQ-11 | What do customers pay (cook price plus commission?),
+          - what is the commission rate, and what happens to prepaid subs
+          -cribers when a cook changes price? (Q11) | Aniruddha, Shataksh
+          -i | Before plan |                                             
+      191 -| OQ-12 | Free trial: length, content, and how to spot a repea
+          -t customer (phone, address, payment)? Referral reward? (Q12, C
+          -5) | Aniruddha | Before specs |                               
+      192 -| OQ-13 | Does the customer choose the cook, or does the platf
+          -orm assign orders? How are ratings collected and orders spread
+          - to new cooks? (Q13, C7) | Aniruddha, Rahul | Before plan |   
+      193 -| OQ-14 | Steel boxes: who bears a lost box, is there a deposi
+          -t, how many boxes per customer, how are empties collected? (Q1
+          -4) | Mitul | Before specs |                                   
+      194 -| OQ-15 | At reception-only offices, how is delivery confirmed
+          - (who receives, what proof)? (Q15) | Mitul | Before specs |   
+      195 -| OQ-16 | Rider app offline: which actions, how long offline, 
+          -how does it sync? (Q16) | Mitul | Before specs |              
+      196 -| OQ-17 | What counts as a "problem" the ops team must see fir
+          -st, and how many ops users are there beyond Rahul and two othe
+          -rs? (Q17) | Rahul | Before specs |                            
+      197 -| OQ-18 | Finance details: payment provider, refund and payout
+          - methods, taxes, report format, and what caused last month's d
+          -ifference? (Q18) | Shatakshi | Before plan |                  
+      198 -| OQ-19 | App languages and further integrations beyond the pa
+          -yment gateway. The platforms and language are now answered (se
+          -ction 7). (Q19) | Aniruddha | Before plan |                   
+      199 -| OQ-20 | Which city or areas at launch, and what delivery rad
+          -ius ("near buy")? (Q20) | Aniruddha | Before plan |           
+      200 -| OQ-21 | Pilot facts: size, length, cooks and subscribers, an
+          -d which tools were used (including the app that hangs, C4)? (Q
+          -21) | Rahul, Mitul | Before plan |                            
+      201 -| OQ-22 | How are cooks onboarded and verified? (Q22; not disc
+          -ussed) | Rahul | Before specs |                               
+      202 -| OQ-23 | Privacy and security of customer data (addresses, al
+          -lergies, payments)? (Q23; not discussed) | Aniruddha | Before 
+          -plan |                                                        
+      203 -| OQ-24 | Which needs are in the first release and which later
+          -? (Q24) | Aniruddha | Before plan |                           
+      204 -| OQ-25 | Is a cook's declared capacity per day, per week, or 
+          -both? (new; N12 does not say) | Rahul | Before specs |        
+      205 -| OQ-26 | Who assigns riders to pickup/drop routes: the system
+          - or the ops team? (new; N17) | Mitul, Rahul | Before specs |  
+      206 -| OQ-27 | Hosting/cloud and data stores: undecided at the tech
+          -nical questions. Any company standard or existing contract? (n
+          -ew) | Aniruddha, Vandith | Before plan |                      
+      207 -| OQ-28 | Are messaging (SMS, WhatsApp, push) and maps/geoloca
+          -tion integrations wanted? They were not selected, but REQ-001,
+          - REQ-029 and REQ-039 need notification and location features i
+          -n some form. (new) | Aniruddha | Before plan |                
+      208 -| OQ-29 | Numeric targets: delivery on-time rate, problem-dete
+          -ction share, availability, app response times. None were given
+          -. (new) | Aniruddha, Rahul | Before specs |                   
+      209 -| OQ-30 | Confirm the Single-voice items with a second stakeho
+          -lder: N10 compensation, N14 weekly payout, N15 cook prices, N1
+          -6 ratings, N23 four apps, D4 commission. (new) | Aniruddha, Va
+          -ndith | Before plan |                                         
+      234 +| OQ-02 | Target date and budget? ("can we get it by" was cut 
+          +off; the user chose to type values but gave none.) (Q2) | User
+          +, Aniruddha | Before plan |                                   
+      235 +| OQ-03 | What is the subscriber count for the 50-cook phase? 
+          +Is about 133 subscribers per cook at launch right? (Q3) | Anir
+          +uddha, Rahul | Before plan |                                  
+      236 +| OQ-04 | Are there exceptions to the 6-hour cut-off (for exam
+          +ple illness)? Can pause and redirect also be made late (and ch
+          +arged)? Is the cook paid for late-skipped meals? Is 6 hours en
+          +ough given that cooks shop early? (Q4, C1) | Rahul, Aniruddha 
+          +| Before specs |                                              
+      237 +| OQ-05 | Do credits expire? What happens to a credit when a s
+          +ubscription ends? Is compensation credited in the same way as 
+          +skip credits? (Q5) | Shatakshi, Aniruddha | Before specs |    
+      238 +| OQ-06 | Who pays any price difference when a substitute cook
+          + is cheaper or dearer? Is the customer told of a substitution?
+          + (Q6) | Rahul | Before specs |                                
+      239 +| OQ-08 | When is a meal "ready on time", and what pickup thre
+          +sholds apply? Is there a cap on compensation? How is the cost 
+          +charged to a rider (deduction from pay?) and who bears platfor
+          +m-fault cost? (Q8) | Aniruddha, Mitul, Rahul | Before specs | 
+      240 +| OQ-09 | Food-safety and licensing duties for the platform an
+          +d cooks (not discussed). (Q9) | Aniruddha | Before plan |     
+      241 +| OQ-10 | Limits on a shared subscription (number of people, m
+          +eals per day) and its price. (Q10) | Aniruddha | Before specs 
+          +|                                                             
+      242 +| OQ-11 | What is the commission rate? What happens to prepaid
+          + subscribers when a cook changes price? How are ratings collec
+          +ted? (Q11, Q13) | Aniruddha, Shatakshi | Before plan |        
+      243 +| OQ-12 | Free trial: length and content; how is the phone num
+          +ber verified? Referral reward (X2)? (Q12) | Aniruddha | Before
+          + specs |                                                      
+      244 +| OQ-14 | Steel box deposit amount, boxes per customer, how th
+          +e deposit is refunded, and what happens when a box is lost. (Q
+          +14) | Mitul | Before specs |                                  
+      245 +| OQ-16 | Rider app offline: how long offline is supported, sy
+          +nc conflict rules, and the time after which an unsynced mark r
+          +aises an alert. (Q16) | Mitul | Before specs |                
+      246 +| OQ-17 | Pickup lateness threshold for alerts, and how many o
+          +ps users there are beyond Rahul and two others. (Q17) | Rahul 
+          +| Before specs |                                              
+      247 +| OQ-18 | Which payment provider, how taxes are handled, and w
+          +hat caused last month's book difference. (Q18) | Shatakshi | B
+          +efore plan |                                                  
+      248 +| OQ-19 | Which local language, and which languages for the cu
+          +stomer and ops apps? (Q19) | Aniruddha | Before specs |       
+      249 +| OQ-20 | Which city, and what distance or time limit around t
+          +he kitchens? (Q20) | Aniruddha | Before plan |                
+      250 +| OQ-21 | Pilot facts: size, length, cooks and subscribers, an
+          +d which tools were used (including the app that hangs, C4). Th
+          +e user chose to type them but gave none. (Q21) | User, Rahul, 
+          +Mitul | Before plan |                                         
+      251 +| OQ-22 | What identity documents and kitchen checks does cook
+          + onboarding need, and how will onboarding scale to 50 cooks? (
+          +Q22) | Rahul | Before specs |                                 
+      252 +| OQ-23 | Legal review of data-protection duties before launch
+          +. (Q23) | Aniruddha | Before launch |                         
+      253 +| OQ-27 | Which managed cloud and database? Decided in `/plan-
+          +from-requirements`. | Planning | Before plan |                
+      254 +| OQ-28 | Maps/geolocation and push/SMS were not selected, but
+          + REQ-001, REQ-029, REQ-039 and REQ-055 need location and alert
+          +s. How will they be delivered, and is WhatsApp messaging meant
+          + for notifications (not groups)? | Aniruddha | Before plan |  
+      255 +| OQ-29 | Numeric targets (on-time rate, alert lead time, avai
+          +lability, response time): set in `/module-specs` (A-29). | Ani
+          +ruddha, Rahul | Before specs |                                
+      256 +| OQ-31 | Which release do dietary tagging and matching (REQ-0
+          +10, REQ-011, REQ-048) and cook notifications (REQ-029) belong 
+          +to? They were not in the release 1 groups. | User | Before pla
+          +n |                                                           
+
+● I've updated projects/dabba/docs/requirements.md with all your answers. It now
+  has 59 functional requirements (REQ-001 to REQ-059), 11 non-functional ones
+  and 8 goals. Section 10 now lists 26 answered items (A-01 to A-30) and 21
+  questions that are still open.
+
+  Decisions applied
+  - Scale: 15 cooks and 2,000 subscribers at launch, growing to 50 cooks later.
+  - Cut-off: 6 hours before delivery. Skips after that are charged to the
+    customer.
+  - Refunds: these come back as credit on the next monthly subscription. A day
+    with no substitute cook is also credited.
+  - Substitute cook: the nearest cook with a matching diet and spare capacity.
+    If none is found, ops is alerted.
+  - Working day and delivery: Monday to Friday excluding public holidays, with
+    delivery by 12:30 pm.
+  - Compensation: full meal credit for late, wrong or missing meals. Fault is
+    decided from recorded timestamps.
+  - Pricing: commission is deducted from the cook's price, and the customer pays
+    the cook's price.
+  - Free trial: one per phone number.
+  - Release 1: customer core, cook side, and delivery/ops/finance. Ratings,
+    compensation and shared subscriptions come later.
+  - Technical choices: hosting and data stores are decided in planning, WhatsApp
+    is the messaging channel, and numeric targets are set in /module-specs.
+  - Approver and confirmations: you are the final approver. The single-voice
+    items are confirmed, so I removed their flags.
+
+  Gaps and risks to look at
+  - Date, budget and pilot facts: you picked "type under Other" for these but
+    gave no values, so they stay open (OQ-02, OQ-21). They block planning.
+  - Cut-off vs cooks shopping early: 6 hours before a 12:30 pm delivery is about
+    6:30 am, and cooks shop early. I logged this as a risk. It's also open
+    whether the cook is paid for late-skipped meals (OQ-04).
+  - Capacity at launch: 15 cooks for 2,000 subscribers is still about 133 meals
+    per cook. I logged this as a risk rather than treating it as settled.
+  - Notifications and maps: you chose only WhatsApp, and maps and push were not
+    selected. Nearby-cook search, route proposal and cook notifications need
+    location and alerts in some form (OQ-28).
+  - Release for some items: dietary matching and cook notifications weren't in
+    any release group (OQ-31).
+  - Still open at detail level: commission rate, trial length, deposit amount,
+    local language, city, payment provider and food-safety duties.
+
+  Next: review the file, close OQ-02, OQ-21, OQ-28 and OQ-31 if you can, then
+  run /plan-from-requirements dabba.

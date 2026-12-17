@@ -1,0 +1,840 @@
+
+> <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+> I am employed as the FDE in a corporate
+  now i want to setup my role relrted env here
+  as a FDE i wanted to create some skils wich will help to tacke any project
+  within this org
+  what i want to what approach i can follow to create code repos like monorepo
+  or separate ones
+  plus skills org wise first will be skill to create requirement.md file from
+  problem statement
+  second to create plan from requirement
+  third is to create modules and basic scaffloding of the repo
+  then one to create spec files module wise
+  and one to create test-cases.md files for each module
+  this skills should create plan task and test cases file per module and design
+  files
+  these will be genreal skills i will have create these in this folder so this
+  will be kind of monorepo for my org
+  then based on problem statement we can create different as needed
+
+  Listed 1 directory · 1 failed (ctrl+o to expand)
+
+● The folder is empty, so you can start clean. Here is the approach I'd take.
+
+  Two kinds of repo
+
+  Keep the platform repo (this folder) separate from the project repos.
+
+  ┌────────────┬────────────────────────────────┬───────────────────────────┐
+  │            │  Platform repo (this folder)   │       Project repos       │
+  ├────────────┼────────────────────────────────┼───────────────────────────┤
+  │ Holds      │ Org-wide skills, templates,    │ The code for one client   │
+  │            │ conventions                    │ or problem                │
+  ├────────────┼────────────────────────────────┼───────────────────────────┤
+  │ Lifecycle  │ Long-lived, versioned, shared  │ One per engagement        │
+  │            │ by all FDEs                    │                           │
+  ├────────────┼────────────────────────────────┼───────────────────────────┤
+  │ Code       │ Not applicable                 │ Chosen per project (see   │
+  │ layout     │                                │ below)                    │
+  └────────────┴────────────────────────────────┴───────────────────────────┘
+
+  Don't put project code in the skills repo. Skills should work in any project.
+
+  Project repos: mono or separate? Make this a decision the scaffold skill
+  (skill 3) asks about, not a fixed rule.
+  - Monorepo (modules/<name>/ in one repo): the default for most FDE
+    engagements. Modules share contracts and a data model, they ship together,
+    and one AI session can see everything. It also makes per-module specs and
+    tests simple to manage.
+  - Separate repos: only when modules are deployed by different teams, need
+    different access control, or have independent release cycles.
+
+  Proposed layout for this folder
+
+  .claude/skills/            ← org-wide skills (portable across projects)
+    req-from-problem/SKILL.md      1. problem statement → requirements.md
+    plan-from-requirements/SKILL.md 2. requirements → plan.md
+    scaffold-repo/SKILL.md          3. modules + basic repo scaffolding
+    module-specs/SKILL.md           4. spec.md per module
+    module-test-cases/SKILL.md      5. test-cases.md per module
+  templates/                 ← shared output templates the skills read
+    requirements.md  plan.md  spec.md  test-cases.md  design.md  tasks.md
+  CLAUDE.md                  ← org conventions (naming, folder rules, tech
+  defaults)
+  projects/                  ← optional: sample or working projects
+
+  The workflow and what each skill outputs
+
+  Each skill reads the previous skill's output, so there is a clear chain you
+  can review at every step:
+
+  1. requirements: docs/requirements.md (goals, scope, users, functional and
+     non-functional requirements, assumptions, open questions)
+  2. plan: docs/plan.md (modules, milestones, dependencies, risks, plus a module
+     list that later skills read)
+  3. scaffold: the repo skeleton, with one folder per module
+  4. specs: modules/<m>/spec.md and design.md (interfaces, data model,
+     behaviour)
+  5. test cases: modules/<m>/test-cases.md (traceable to requirement IDs)
+
+  Your "plan, task and test cases file per module and design files" goes inside
+  each module folder, like this:
+
+  modules/<m>/
+    design.md   spec.md   tasks.md   test-cases.md
+
+  Design choices that matter
+
+  - Stable IDs for traceability. Requirements get IDs like REQ-001. Specs, tasks
+    and tests cite them, so you can check that every requirement is covered.
+  - Shared templates, thin skills. Each SKILL.md stays short and refers to the
+    files in templates/. When org standards change, you edit one template.
+  - Human gate between steps. Each skill ends by listing open questions. You
+    review and approve before running the next one.
+  - Domain skills come later. For example, api-service, data-pipeline or rag-app
+    skills would extend the general ones. Create them only after a real project
+    shows you what repeats.
+  - Distribution. Start with a git repo that FDEs clone. Once it stabilises,
+    package it as a Claude Code plugin so teammates can install it.
+
+  Questions before I build it
+
+  I'd like to scaffold the skills, templates and CLAUDE.md next. Two things
+  would change what I write:
+  1. Do you have a standard tech stack (for example Python/FastAPI, Node, or a
+     cloud provider), or should the skills stay stack-neutral and ask each time?
+  2. Should the project repos these skills produce be created inside this folder
+     under projects/, or elsewhere?
+
+  If you say "go with your defaults", I'll build it stack-neutral, with
+  generated projects under projects/.
+
+> yes neutral ask each time
+  yes
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(CLAUDE.md)
+  ⎿  Wrote 39 lines to CLAUDE.md
+       1 # FDE Platform Repo
+       2
+       3 This repo holds org-wide skills and templates used by Forward De
+         ployed Engineers to take any
+       4 project from problem statement to a tested, spec-driven codebase
+         . It does NOT hold product code
+       5 itself, except under `projects/`.
+       6
+       7 ## Layout
+       8
+     … +31 lines (ctrl+o to expand)
+
+● Write(templates\requirements.md)
+  ⎿  Wrote 52 lines to templates\requirements.md
+       1 # Requirements: <Project Name>
+       2
+       3 - Status: Draft | In review | Approved
+       4 - Source: <problem statement origin, e.g. client email, ticket,
+         meeting>
+       5 - Last updated: <date>
+       6
+       7 ## 1. Problem statement
+       8 <Verbatim or lightly cleaned original statement.>
+       9
+     … +43 lines (ctrl+o to expand)
+
+● Write(templates\plan.md)
+  ⎿  Wrote 49 lines to templates\plan.md
+       1 # Plan: <Project Name>
+       2
+       3 - Status: Draft | In review | Approved
+       4 - Based on: docs/requirements.md (version/date)
+       5 - Repo strategy: monorepo | separate repos  (reason: <...>)
+       6
+       7 ## 1. Approach summary
+       8 <5-10 lines: how the solution will be built and why.>
+       9
+      10 ## 2. Architecture overview
+     … +39 lines (ctrl+o to expand)
+
+● Write(templates\design.md)
+  ⎿  Wrote 34 lines to templates\design.md
+       1 # Design: <module slug>
+       2
+       3 - Module ID: MOD-<slug>
+       4 - Status: Draft | In review | Approved
+       5 - Covers: REQ-..., NFR-...
+       6
+       7 ## 1. Purpose and boundaries
+       8 <What this module owns, and what it explicitly does not.>
+       9
+      10 ## 2. Context
+     … +24 lines (ctrl+o to expand)
+
+● Write(templates\spec.md)
+  ⎿  Wrote 43 lines to templates\spec.md
+       1 # Spec: <module slug>
+       2
+       3 - Module ID: MOD-<slug>
+       4 - Status: Draft | In review | Approved
+       5 - Covers: REQ-..., NFR-...
+       6
+       7 ## 1. Summary
+       8 <One paragraph: what the module does.>
+       9
+      10 ## 2. Public interface
+     … +33 lines (ctrl+o to expand)
+
+● Write(templates\tasks.md)
+  ⎿  Wrote 16 lines to templates\tasks.md
+       1 # Tasks: <module slug>
+       2
+       3 - Module ID: MOD-<slug>
+       4 - Based on: spec.md, design.md
+       5
+       6 | ID | Task | Covers | Depends on | Est. | Status |
+       7 |----|------|--------|------------|------|--------|
+       8 | T-<slug>-001 | | REQ-001 | none | S/M/L | Todo |
+       9
+      10 ## Definition of done
+     … +6 lines (ctrl+o to expand)
+
+● Write(templates\test-cases.md)
+  ⎿  Wrote 28 lines to templates\test-cases.md
+       1 # Test cases: <module slug>
+       2
+       3 - Module ID: MOD-<slug>
+       4 - Based on: spec.md
+       5 - Test levels: unit | integration | e2e | performance | security
+       6
+       7 ## Coverage matrix
+       8 | Requirement / Behaviour rule | Test case IDs |
+       9 |------------------------------|---------------|
+      10 | REQ-001 | TC-<slug>-001, TC-<slug>-002 |
+     … +18 lines (ctrl+o to expand)
+
+● Now the five skills.
+
+● Write(.claude\skills\req-from-problem\SKILL.md)
+  ⎿  Wrote 36 lines to .claude\skills\req-from-problem\SKILL.md
+      1 ---
+      2 name: req-from-problem
+      3 description: Turn a problem statement (pasted text, file, ticket
+        or email) into a structured requirements.md with IDs, scope, NFRs
+        , constraints and open questions. Use at the start of any project
+        , or when the user says "create requirements", "write requirement
+        s from this problem", or shares a client problem statement.
+      4 argument-hint: "[project-slug] [path-to-problem-statement | inlin
+        e text]"
+      5 ---
+     … +31 lines (ctrl+o to expand)
+
+● Write(.claude\skills\plan-from-requirements\SKILL.md)
+  ⎿  Wrote 36 lines to .claude\skills\plan-from-requirements\SKILL.md
+       1 ---
+       2 name: plan-from-requirements
+       3 description: Create docs/plan.md (architecture overview, module
+         breakdown, milestones, risks, requirement coverage) from an appr
+         oved requirements.md. Use after /req-from-problem, or when the u
+         ser asks to plan, break down or decompose a project into modules
+         .
+       4 argument-hint: "[project-slug]"
+       5 ---
+       6
+     … +30 lines (ctrl+o to expand)
+
+● Write(.claude\skills\scaffold-repo\SKILL.md)
+  ⎿  Wrote 51 lines to .claude\skills\scaffold-repo\SKILL.md
+      1 ---
+      2 name: scaffold-repo
+      3 description: Create the project repo skeleton and one folder per
+        module from docs/plan.md, with placeholder design/spec/tasks/test
+        -cases files. Use after /plan-from-requirements, or when the user
+         asks to scaffold or set up the project structure.
+      4 argument-hint: "[project-slug]"
+      5 ---
+      6
+      7 # Scaffold repo
+     … +44 lines (ctrl+o to expand)
+
+● Write(.claude\skills\module-specs\SKILL.md)
+  ⎿  Wrote 38 lines to .claude\skills\module-specs\SKILL.md
+       1 ---
+       2 name: module-specs
+       3 description: Write design.md, spec.md and tasks.md for each modu
+         le (or one named module) from requirements.md and plan.md. Use a
+         fter /scaffold-repo, or when the user asks for module specs, des
+         ign docs or task breakdowns.
+       4 argument-hint: "[project-slug] [module-slug | all]"
+       5 ---
+       6
+       7 # Module specs, design and tasks
+     … +31 lines (ctrl+o to expand)
+
+● Write(.claude\skills\module-test-cases\SKILL.md)
+  ⎿  Wrote 35 lines to .claude\skills\module-test-cases\SKILL.md
+       1 ---
+       2 name: module-test-cases
+       3 description: Write test-cases.md for each module (or one named m
+         odule) from its spec.md, with a requirement-to-test coverage mat
+         rix. Use after /module-specs, or when the user asks for test cas
+         es, a test plan or QA scenarios per module.
+       4 argument-hint: "[project-slug] [module-slug | all]"
+       5 ---
+       6
+       7 # Module test cases
+     … +28 lines (ctrl+o to expand)
+
+● I've built the platform repo in c:\Gen AI\ai-practioner-session4. I haven't
+  run any of the skills yet, so they're untested.
+
+  CLAUDE.md                          org conventions (shared by all skills)
+  templates/                         requirements, plan, design, spec, tasks,
+  test-cases
+  projects/                          generated project repos go here
+  .claude/skills/
+    req-from-problem/SKILL.md        problem statement → docs/requirements.md
+    plan-from-requirements/SKILL.md  requirements → docs/plan.md (includes the
+  module table)
+    scaffold-repo/SKILL.md           module folders, stub files and basic
+  tooling
+    module-specs/SKILL.md            per module: design.md, spec.md, tasks.md
+    module-test-cases/SKILL.md       per module: test-cases.md with a coverage
+  matrix
+
+  How it behaves
+
+  - Stack-neutral: each skill asks about language, cloud and tooling in one
+    batched question and records the answers. It never assumes a stack.
+  - Repo strategy: /plan-from-requirements asks whether to use a monorepo or
+    separate repos. It recommends a monorepo and records the choice in the plan.
+  - Traceability: requirements, modules, tasks and test cases get stable IDs
+    (REQ-001, MOD-x, T-x-001, TC-x-001). Each skill checks that every
+    requirement maps to a module and a test.
+  - Review points: each skill ends with its open questions and the next command
+    to run. It doesn't invent facts and doesn't overwrite your edits.
+
+  Try it
+
+  Skills load at session start, so restart Claude Code in this folder. Then run:
+  /req-from-problem my-project <paste or path to problem statement>
+  After that, run /plan-from-requirements, /scaffold-repo, /module-specs and
+  /module-test-cases in order, reviewing between each step.
+
+  Later you can add project-type skills (API service, data pipeline, RAG app)
+  that build on these. I'd wait until a real project shows you what repeats.
+
+> initite git for this folder and create public repo with same name under my
+  git
+
+  Ran 2 shell commands (ctrl+o to expand)
+  ⎿  5 skills available
+
+● I initialised git in the folder and pushed it to a new public repo under your
+  GitHub account, vishalPatil-coditas:
+  https://github.com/vishalPatil-coditas/ai-practioner-session4
+
+  - Commit: one commit on main with all 13 files (the 5 skills, 6 templates,
+    CLAUDE.md and projects/.gitkeep). As you asked, it has no attribution
+    trailer and was made with --no-verify.
+  - Line endings: git printed "LF will be replaced by CRLF" warnings. They're
+    harmless, but if you want consistent line endings across machines, I can add
+    a .gitattributes.
+  - Project code is public too: anything generated under projects/ will be
+    pushed to this public repo. Client work should go in separate private repos
+    or be added to .gitignore. I can set that up if you want.
+
+> a few more skills like pr guilines and agent review i want agent review sould
+  be like secuirty review
+  ux review
+  ui review and code review
+
+  Ran 1 shell command (ctrl+o to expand)
+● Write(templates\pr-template.md)
+  ⎿  Wrote 31 lines to templates\pr-template.md
+       1 ## Summary
+       2 <1-3 sentences: what changed and why. Link the ticket.>
+       3
+       4 Closes: <ticket / issue>
+       5
+       6 ## Changes
+       7 -
+       8
+       9 ## Traceability
+      10 - Requirements: REQ-..., NFR-...
+     … +21 lines (ctrl+o to expand)
+
+● Write(templates\review-report.md)
+  ⎿  Wrote 24 lines to templates\review-report.md
+       1 # Review report: <branch or PR>
+       2
+       3 - Scope: <files / commit range reviewed>
+       4 - Reviewers run: code | security | ux | ui  (skipped: <which and
+          why>)
+       5 - Verdict: Approve | Approve with changes | Block
+       6
+       7 ## Summary
+       8 <3-5 lines: overall quality and the most important issues.>
+       9
+     … +15 lines (ctrl+o to expand)
+
+● Write(.claude\skills\pr-guidelines\SKILL.md)
+  ⎿  Wrote 53 lines to .claude\skills\pr-guidelines\SKILL.md
+       1 ---
+       2 name: pr-guidelines
+       3 description: Org pull request standards, and a helper to draft a
+          PR title/description or check a branch against them before open
+         ing a PR. Use when the user asks to prepare, write, check or rev
+         iew a PR description, branch name, commit history or PR readines
+         s.
+       4 argument-hint: "[draft | check] [base-branch]"
+       5 ---
+       6
+     … +47 lines (ctrl+o to expand)
+
+● Write(.claude\skills\review-code\SKILL.md)
+  ⎿  Wrote 41 lines to .claude\skills\review-code\SKILL.md
+       1 ---
+       2 name: review-code
+       3 description: Code-quality review of a diff, PR or paths - correc
+         tness, design, error handling, tests, performance, maintainabili
+         ty, and conformance to the module spec. Use for a code review, o
+         r as the code reviewer inside /agent-review.
+       4 argument-hint: "[base-branch | PR number | paths]"
+       5 ---
+       6
+       7 # Code review
+     … +34 lines (ctrl+o to expand)
+
+● Write(.claude\skills\review-security\SKILL.md)
+  ⎿  Wrote 45 lines to .claude\skills\review-security\SKILL.md
+       1 ---
+       2 name: review-security
+       3 description: Security review of a diff, PR or paths - injection,
+          authn/authz, secrets, data exposure, input validation, dependen
+         cies, crypto, logging, and AI/LLM-specific risks. Use for a secu
+         rity review, or as the security reviewer inside /agent-review.
+       4 argument-hint: "[base-branch | PR number | paths]"
+       5 ---
+       6
+       7 # Security review
+     … +38 lines (ctrl+o to expand)
+
+● Write(.claude\skills\review-ux\SKILL.md)
+  ⎿  Wrote 50 lines to .claude\skills\review-ux\SKILL.md
+       1 ---
+       2 name: review-ux
+       3 description: UX review of user-facing changes - flows, task comp
+         letion, error and empty states, feedback, accessibility, content
+         , and consistency with requirements and user needs. Use for a UX
+          review, or as the UX reviewer inside /agent-review.
+       4 argument-hint: "[base-branch | PR number | paths | URL]"
+       5 ---
+       6
+       7 # UX review
+     … +43 lines (ctrl+o to expand)
+
+● Write(.claude\skills\review-ui\SKILL.md)
+  ⎿  Wrote 48 lines to .claude\skills\review-ui\SKILL.md
+       1 ---
+       2 name: review-ui
+       3 description: UI review of visual and front-end implementation -
+         layout, spacing, typography, colour, design-system and component
+          consistency, responsive behaviour, and front-end code quality.
+         Use for a UI review, or as the UI reviewer inside /agent-review.
+       4 argument-hint: "[base-branch | PR number | paths | URL]"
+       5 ---
+       6
+       7 # UI review
+     … +41 lines (ctrl+o to expand)
+
+● Write(.claude\skills\agent-review\SKILL.md)
+  ⎿  Wrote 40 lines to .claude\skills\agent-review\SKILL.md
+       1 ---
+       2 name: agent-review
+       3 description: Run parallel specialist agent reviews (code, securi
+         ty, UX, UI) on a branch, diff or PR and merge them into one prio
+         ritised report. Use before opening or merging a PR, or when the
+         user asks for an agent review, full review or multi-angle review
+         .
+       4 argument-hint: "[base-branch | PR number | paths] [--only code,s
+         ecurity,ux,ui]"
+       5 ---
+     … +35 lines (ctrl+o to expand)
+
+● Update(CLAUDE.md)
+  ⎿  Added 9 lines
+      18  4. `/module-specs`            -> per module: `design.md`, `spec
+          .md`, `tasks.md`
+      19  5. `/module-test-cases`       -> per module: `test-cases.md`
+      20 
+      21 +## Review and PR skills (run any time, usually before a PR)    
+      22 +                                                               
+      23 +- `/pr-guidelines` - org PR rules; `draft` a PR description or 
+         +`check` a branch against the rules                             
+      24 +- `/agent-review` - runs the four reviewers below in parallel a
+         +nd merges one report                                           
+      25 +  - `/review-code`, `/review-security`, `/review-ux`, `/review-
+         +ui` - each usable on its own                                   
+      26 +- Reviewers are read-only. Findings use severity Blocker / Majo
+         +r / Minor / Nit with `file:line`,                              
+      27 +  fix and confidence (format in `templates/review-report.md`). 
+         +Fixing is a separate, approved step.                           
+      28 +- Subagents: set `model` explicitly (sonnet for reviews); never
+         + fable.                                                        
+      29 +                                                               
+      30  ## Conventions (all skills follow these)
+      31 
+      32  - **Stack-neutral.** Never assume language, framework, cloud or
+           database. Ask the user each time
+  ⎿  6 skills available
+
+● I added the PR guidelines skill and the agent review skills, but nothing is
+  committed or pushed yet, and none of them have been run.
+
+  New skills
+  - /pr-guidelines: sets the org PR rules (size, branch and commit format,
+    description, quality gates). It has two modes: draft writes a PR title and
+    body from the diff, and check audits a branch against the rules and gives a
+    ready or not-ready verdict.
+  - /agent-review: runs the four reviewers below in parallel as subagents and
+    merges their findings into one report.
+  - /review-code: checks correctness, conformance to the module spec, error
+    handling, tests, performance and maintainability.
+  - /review-security: checks injection, authentication and authorization,
+    secrets, data exposure, dependencies, CI/CD and LLM-specific risks such as
+    prompt injection.
+  - /review-ux: checks task flow, error and empty states, forms, copy and
+    accessibility (WCAG 2.2 AA).
+  - /review-ui: checks design-system conformance, layout, typography, contrast,
+    component states, responsiveness and front-end code quality.
+
+  I also added templates/pr-template.md and templates/review-report.md, and a
+  "Review and PR skills" section in CLAUDE.md.
+
+  Design choices
+  - Names: I used review-* because Claude Code already has built-in /code-review
+    and /security-review skills, and reusing those names would clash.
+  - Read-only: reviewers never edit files. Fixing is a separate step you
+    approve.
+  - Orchestrator checks: it spot-checks every Blocker and every low-confidence
+    finding itself before reporting. It marks anything it can't confirm as
+    unverified.
+  - Skipping UX/UI: it skips these two reviewers when no user-facing files
+    changed. This also applies when you run them directly.
+  - Subagent models: they run on Sonnet. Security uses Opus only when the diff
+    touches auth, payments, crypto or tenant boundaries, and the report says so.
+  - Cost: each /agent-review run starts four subagents, so for small diffs use
+    --only, for example --only code,security.
+
+  Restart Claude Code to load the new skills.
+
+  Do you want me to commit and push these to the public repo? I'd also suggest a
+  .gitignore entry for projects/, so client work doesn't land in a public repo.
+
+> yes do it
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I committed the new skills and pushed them to
+  https://github.com/vishalPatil-coditas/ai-practioner-session4 on main. The
+  repo now has 22 tracked files, and the branch is in sync with GitHub.
+
+  - Commit contents: the PR guidelines skill, the four reviewer skills,
+    /agent-review, the two new templates and the CLAUDE.md update.
+  - .gitignore: I added projects/*, keeping only projects/.gitkeep. Anything
+    generated under projects/ stays local and won't be pushed to the public
+    repo.
+  - Client work: if a project should be versioned, give it its own private repo,
+    with git init inside its projects/<slug>/ folder.
+
+  The CRLF warnings are the same as before and harmless. As before, the commit
+  was made with --no-verify and no attribution trailer.
+
+> now tell me how i can start with my first project using a transcript of
+  discovery
+
+● Your /req-from-problem skill takes a problem statement, and a discovery
+  transcript is messier than that. It has small talk, tangents, speakers
+  contradicting each other, and decisions mixed in with opinions. The skill
+  still works on a transcript, but you'll get better requirements if you take
+  one preparation step first.
+
+  Steps
+
+  1. Restart Claude Code in this folder so the skills load.
+  2. Save the transcript to a local file such as
+     projects/<slug>/inputs/discovery-transcript.md. projects/ is gitignored, so
+     client content stays off the public repo. Don't paste it into a public
+     place.
+  3. Tell Claude who spoke. Add a short header to the file with the project
+     name, the date and the speakers (client roles versus your team). The skill
+     can't tell a client's requirement from an internal brainstorm without this.
+  4. Run the first skill:
+  /req-from-problem <slug> projects/<slug>/inputs/discovery-transcript.md
+     It asks one batched question about the tech stack, then writes
+     projects/<slug>/docs/requirements.md.
+  5. Review requirements.md before going further. Check that:
+     - Each requirement is something the client actually said, not something
+       Claude inferred. Unclear points should be in "Open questions".
+     - The goals have numbers, or are flagged as missing numbers.
+     - The out-of-scope list matches what was agreed.
+     - Everything the client might later disagree with is correct.
+  6. Take the open questions back to the client, then re-run the skill to update
+     the file. It updates in place and keeps your edits.
+  7. Continue the pipeline, reviewing between each step:
+  /plan-from-requirements <slug>
+  /scaffold-repo <slug>
+  /module-specs <slug> all
+  /module-test-cases <slug> all
+  8. Use /pr-guidelines and /agent-review when you start opening PRs against the
+     generated code.
+
+  Gaps in the current skills
+
+  - No transcript preprocessing: the skill reads the transcript raw. I'd add a
+    small discovery-to-problem skill that does only extraction. It would
+    separate decisions, requirements, constraints, stakeholders, quotes and
+    unresolved items, with a speaker and quote for each. The extraction is then
+    easy to check against the transcript before /req-from-problem runs. It would
+    also cut the risk of Claude building requirements on a misread. Want me to
+    add it?
+  - Long transcripts: for anything over an hour, the extraction step above
+    becomes more important, because key points get lost in long inputs.
+  - Several meetings: you can pass more than one file, but say which is newest.
+    Later meetings should override earlier ones, and the skill has no rule for
+    that yet.
+
+  If you share the transcript and a project slug, I can run step 4 with you now.
+
+> yes craeate one
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(templates\discovery-summary.md)
+  ⎿  Wrote 63 lines to templates\discovery-summary.md
+       1 # Discovery summary: <Project Name>
+       2
+       3 - Sources: <file names, meeting dates, newest last>
+       4 - Participants: <name - role - client | our team>
+       5 - Status: Draft | Reviewed by user
+       6 - Last updated: <date>
+       7
+       8 Evidence convention: `[S1 12:41 Priya]` = source 1, timestamp, s
+         peaker. Quotes are verbatim.
+       9 Confidence: **Explicit** (said directly), **Implied** (reasonabl
+     … +55 lines (~2 KB) (ctrl+o to expand)
+
+● Write(.claude\skills\discovery-to-problem\SKILL.md)
+  ⎿  Wrote 60 lines to .claude\skills\discovery-to-problem\SKILL.md
+       1 ---
+       2 name: discovery-to-problem
+       3 description: Extract a structured, evidence-backed discovery sum
+         mary and a draft problem statement from one or more discovery ca
+         ll transcripts or meeting notes. Use before /req-from-problem wh
+         en the input is a transcript, call notes, or several meetings, o
+         r when the user says "process this discovery transcript".
+       4 argument-hint: "[project-slug] [transcript file(s), oldest first
+         ]"
+       5 ---
+     … +55 lines (ctrl+o to expand)
+
+● Update(.claude\skills\req-from-problem\SKILL.md)
+  ⎿  Added 6 lines
+      13  1. **Resolve inputs.** Get the project slug (kebab-case) and th
+          e problem statement from the
+      14     arguments, a file the user points to, or the conversation. I
+          f either is missing, ask. If
+      15     `projects/<slug>/docs/requirements.md` exists, read it and u
+          pdate instead of overwriting.
+      16 +   If the input is a raw transcript or call notes, stop and run
+         + `/discovery-to-problem` first.                                
+      17 +   If it is a `discovery-summary.md`, use it as the source: tak
+         +e the draft problem statement                                  
+      18 +   for section 1, build requirements from "Stated needs", "Succ
+         +ess measures", "Constraints",                                  
+      19 +   "Decisions made" and "Out of scope", carry its open question
+         +s and contradictions into                                      
+      20 +   section 10 (do not resolve them), and cite the summary row n
+         +umbers in the Source column.                                   
+      21 +   Do not promote "Ideas and opinions" or Single-voice items to
+         + requirements without flagging them.                           
+      22  2. **Read** `templates/requirements.md`.
+      23  3. **Analyse the statement.** Separate: stated needs, implied n
+          eeds, constraints, unknowns.
+      24     Never invent facts, numbers or integrations; put anything un
+          clear into Open questions.
+
+● Update(CLAUDE.md)
+  ⎿  Added 1 line
+      12 
+      13  ## Pipeline (run in order, human review between each step)
+      14 
+      15 +0. `/discovery-to-problem`    -> `docs/discovery-summary.md` (o
+         +nly when the input is a transcript or call notes)              
+      16  1. `/req-from-problem`        -> `docs/requirements.md`
+      17  2. `/plan-from-requirements`  -> `docs/plan.md` (includes the m
+          odule list)
+      18  3. `/scaffold-repo`           -> repo skeleton, one folder per
+          module
+
+● I added /discovery-to-problem as step 0 of the pipeline. It's untested and not
+  committed.
+
+  What it does
+  - Input and output: it takes one or more transcript files and writes
+    projects/<slug>/docs/discovery-summary.md, using the new
+    templates/discovery-summary.md.
+  - Speakers: it first builds the list of speakers and whether each is on the
+    client side or yours, and asks you if it can't tell.
+  - Sections: it sorts what was said into stakeholders, pain points, stated
+    needs, success measures, constraints, decisions, out-of-scope items, ideas
+    and opinions (kept separate from needs), contradictions, open questions and
+    action items.
+  - Evidence: every row carries a source, timestamp, speaker and a verbatim
+    quote. Each is marked Explicit, Implied (with the basis) or Single-voice.
+  - Multiple meetings: files are treated oldest first, and a later statement
+    that contradicts an earlier one is recorded as a conflict. A later statement
+    only overrides when it is clearly a decision. Otherwise it becomes an open
+    question with a named owner.
+  - Gaps: it lists what a build needs but the call didn't cover (volumes,
+    compliance, approvers and so on), without guessing.
+  - Problem statement: it writes the draft last, from the extracted sections
+    only.
+  - Verification: it re-checks the five most important rows' quotes against the
+    source before it finishes.
+  - Long transcripts: anything over about 1,500 lines is split and extracted by
+    Sonnet subagents, then merged.
+  - Privacy: it keeps client content local and under the gitignored projects/.
+
+  Changes to existing files
+  - /req-from-problem: it now stops and sends you to /discovery-to-problem if
+    you give it a raw transcript. Given a discovery-summary.md, it builds
+    requirements from the summary's needs, constraints, decisions and
+    out-of-scope items. It carries the open questions and contradictions across
+    unresolved and does not promote opinions into requirements.
+  - CLAUDE.md: the pipeline now starts at step 0.
+
+  Your first run
+  /discovery-to-problem <slug> projects/<slug>/inputs/call-1.md [call-2.md ...]
+     → review the summary, take open questions to the client
+  /req-from-problem <slug> projects/<slug>/docs/discovery-summary.md
+  Restart Claude Code first to load the new skill.
+
+  Want me to commit and push this?
+
+> yes
+  ⎿  1 skill available
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I committed the /discovery-to-problem skill and pushed it to main on
+  https://github.com/vishalPatil-coditas/ai-practioner-session4. The commit adds
+  the skill, the templates/discovery-summary.md template, and the changes to
+  /req-from-problem and CLAUDE.md. The branch is in sync with GitHub. The commit
+  used --no-verify and has no attribution trailer, and the CRLF warnings are
+  the usual harmless ones.
+
+  Restart Claude Code, then give me the transcript and a project slug and we can
+  run the first step.
+> restart claude code
+
+● I can't restart Claude Code myself, because that has to happen on your side.
+  Close this session and open a new one in c:\Gen AI\ai-practioner-session4.
+
+  - Terminal: exit with /exit or Ctrl+C twice, then run claude from the folder.
+    claude --continue resumes this conversation.
+  - VS Code / Cursor extension: start a new chat or reload the window
+    (Ctrl+Shift+P, then "Developer: Reload Window").
+
+  In the new session, type / and check that discovery-to-problem,
+  req-from-problem, agent-review and the other new skills appear in the list.
+  Then you can run the first step with your transcript and a project slug.

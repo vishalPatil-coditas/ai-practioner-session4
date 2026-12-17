@@ -1,0 +1,141 @@
+
+> /plan-from-requirements dabba
+
+● I'll start by reading the requirements for dabba and the plan template.
+
+  Searched for 1 pattern, read 2 files (ctrl+o to expand)
+
+● Requirements look solid and no plan exists yet. I'm asking you the first set
+  of open questions now, since the repo strategy and stack need your decisions.
+  · summary
+
+● Answered Claude's questions:
+  ⎿  · Dabba has 4 apps (customer, cook, rider mobile; ops web) plus a backend.
+     Do they ship independently or have different owners/access control, or
+     should this be one monorepo? → Monorepo (Recommended)
+     · Which framework for the customer, cook and rider mobile apps (TypeScript
+     chosen; rider app needs reliable offline storage and sync)? → React Native
+     + Expo (Recommended)
+     · Which backend framework and API style (TypeScript, relational DB)? →
+     NestJS modular monolith (Recommended)
+     · Which managed cloud and relational database (no company standard exists)?
+     → AWS Mumbai + PostgreSQL (RDS) (Recommended)
+
+● Repo, mobile, backend and cloud are settled. Next are the integrations the
+  requirements left open (OQ-18, OQ-28) and the ops web framework.
+
+● Answered Claude's questions:
+  ⎿  · Which payment gateway for customer UPI/card payments, refunds and weekly
+     cook bank-transfer payouts (OQ-18; Shatakshi owns this, so treat as
+     provisional)? → Razorpay (Recommended)
+     · How should nearby-cook search (REQ-001) and rider route proposal
+     (REQ-055) get location data? Neither maps nor geolocation was selected
+     earlier. → Google Maps Platform (Recommended)
+     · Which channels for alerts and notifications (ops alerts
+     REQ-039/047/053/054, cook order changes REQ-029, customer updates)?
+     WhatsApp was chosen earlier as messaging. → Push (FCM) + WhatsApp Business
+     API (Recommended)
+     · Which framework for the ops team's web app (TypeScript)? → React + Vite
+     SPA (Recommended)
+
+● Answered Claude's questions:
+  ⎿  · Dietary tagging and matching (REQ-010, 011, 048) and cook order-change
+     notifications (REQ-029) weren't placed in any release. Where do they go?
+     Note: REQ-028 substitution requires diet matching, and REQ-001/002
+     customers need allergy safety from day one. → Release 1 (Recommended)
+
+● All the choices are in. I'll write the plan now.
+
+● Write(projects\dabba\docs\plan.md)
+  ⎿  Wrote 330 lines to projects\dabba\docs\plan.md
+       1 # Plan: Dabba
+       2
+       3 - Status: Draft
+       4 - Based on: docs/requirements.md (Draft, last updated 2026-12-17
+         )
+       5 - Repo strategy: monorepo (reason: one TypeScript team and one d
+         eployable backend; shared types between apps and backend; no evi
+         dence of independent release cadence, separate owners or separat
+         e access control. Confirmed by the user 2026-12-17.)
+       6
+     … +324 lines (ctrl+o to expand)
+
+● I've written the plan to projects/dabba/docs/plan.md. Its status is Draft and
+  it needs your review. I didn't run the Mermaid diagram through a renderer, so
+  it hasn't been checked.
+
+  Repo strategy: monorepo, with modules under modules/<name>/.
+
+  Technology (all your choices):
+  - Language and apps: TypeScript, with React Native + Expo for the mobile apps
+    and React + Vite for the ops web app.
+  - Backend and hosting: a NestJS modular monolith with a REST API, on AWS
+    Mumbai with PostgreSQL.
+  - Integrations: Razorpay for payments (provisional, because Shatakshi owns
+    that decision), Google Maps, and FCM push plus the WhatsApp Business API for
+    notifications only.
+  - Release 1: dietary tagging and cook notifications are now in Release 1,
+    which settles OQ-31.
+
+  Modules (12):
+  - Four apps: customer-app, cook-app, rider-app and ops-web.
+  - Eight backend modules: platform, identity, catalog, subscriptions, orders,
+    delivery, billing and notifications.
+  - The plan explains why this is more than the usual 3–8.
+
+  Milestones:
+
+  ┌─────┬────────────────────────────────────────────┬──────────────────────┐
+  │  #  │                 Milestone                  │    Rough effort      │
+  │     │                                            │    (person-weeks)    │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M0  │ Foundations                                │ ~5                   │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M1  │ Cook onboarding and catalog                │ ~9                   │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M2  │ Subscribe and pay                          │ ~15                  │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M3  │ Daily operations (skip/pause/redirect,     │ ~17                  │
+  │     │ capacity, substitution)                    │                      │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M4  │ Delivery (offline rider app, routes,       │ ~20                  │
+  │     │ boxes)                                     │                      │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M5  │ Money close (payouts, deposits, month-end  │ ~7                   │
+  │     │ report)                                    │                      │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M6  │ Release 1 hardening and launch             │ ~6                   │
+  ├─────┼────────────────────────────────────────────┼──────────────────────┤
+  │ M7  │ Release 2: ratings, compensation, shared   │ ~10                  │
+  │     │ subscriptions                              │                      │
+  └─────┴────────────────────────────────────────────┴──────────────────────┘
+
+  Release 1 is about 79 person-weeks. These are rough estimates of ±50%, since
+  the team size, budget and date are unknown.
+
+  Coverage:
+  - All 59 requirements and 11 non-functional requirements map to a module and a
+    milestone, and no module is left without a requirement.
+  - NFR-007 (compliance) and NFR-009 (availability) have no concrete target yet.
+    NFR-010 (cost) can't be planned until a budget exists.
+  - REQ-020 (fault decision) ships in M7. Stage times are recorded from M4, so
+    ops has to settle compensation disputes by hand in Release 1.
+  - The launch figure of about 133 meals per cook per day means a substitute
+    cook will rarely have spare capacity. Most "cook can't cook" days will end
+    as credits. I listed this as the top risk.
+
+  Open questions: the carried-over ones are in the plan. I added five new ones:
+  - OQ-32: how many riders there are and how they're engaged.
+  - OQ-33: whether the monthly subscription renews automatically or the customer
+    pays manually each month.
+  - OQ-34: whether cooks are paid for meals skipped after the cut-off and for
+    substituted meals.
+  - OQ-35: whether launch is a soft launch or the full 15 cooks and 2,000
+    subscribers at once.
+  - OQ-36: which CI provider and where the repo is hosted.
+
+  I also left some low-stakes choices to /module-specs: the IaC tool, the job
+  queue, the mobile offline store library and the authentication approach.
+
+  Next step: once you approve the plan, run /scaffold-repo dabba. I'd close
+  OQ-33 and OQ-36 first, because they affect M2 and M0.
