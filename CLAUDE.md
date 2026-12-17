@@ -18,6 +18,15 @@ itself, except under `projects/`.
 4. `/module-specs`            -> per module: `design.md`, `spec.md`, `tasks.md`
 5. `/module-test-cases`       -> per module: `test-cases.md`
 
+## Review and PR skills (run any time, usually before a PR)
+
+- `/pr-guidelines` - org PR rules; `draft` a PR description or `check` a branch against the rules
+- `/agent-review` - runs the four reviewers below in parallel and merges one report
+  - `/review-code`, `/review-security`, `/review-ux`, `/review-ui` - each usable on its own
+- Reviewers are read-only. Findings use severity Blocker / Major / Minor / Nit with `file:line`,
+  fix and confidence (format in `templates/review-report.md`). Fixing is a separate, approved step.
+- Subagents: set `model` explicitly (sonnet for reviews); never fable.
+
 ## Conventions (all skills follow these)
 
 - **Stack-neutral.** Never assume language, framework, cloud or database. Ask the user each time
