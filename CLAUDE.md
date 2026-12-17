@@ -12,6 +12,7 @@ itself, except under `projects/`.
 
 ## Pipeline (run in order, human review between each step)
 
+0. `/discovery-to-problem`    -> `docs/discovery-summary.md` (only when the input is a transcript or call notes)
 1. `/req-from-problem`        -> `docs/requirements.md`
 2. `/plan-from-requirements`  -> `docs/plan.md` (includes the module list)
 3. `/scaffold-repo`           -> repo skeleton, one folder per module

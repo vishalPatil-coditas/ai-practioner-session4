@@ -13,6 +13,12 @@ Step 1 of the pipeline in CLAUDE.md. Output: `projects/<slug>/docs/requirements.
 1. **Resolve inputs.** Get the project slug (kebab-case) and the problem statement from the
    arguments, a file the user points to, or the conversation. If either is missing, ask. If
    `projects/<slug>/docs/requirements.md` exists, read it and update instead of overwriting.
+   If the input is a raw transcript or call notes, stop and run `/discovery-to-problem` first.
+   If it is a `discovery-summary.md`, use it as the source: take the draft problem statement
+   for section 1, build requirements from "Stated needs", "Success measures", "Constraints",
+   "Decisions made" and "Out of scope", carry its open questions and contradictions into
+   section 10 (do not resolve them), and cite the summary row numbers in the Source column.
+   Do not promote "Ideas and opinions" or Single-voice items to requirements without flagging them.
 2. **Read** `templates/requirements.md`.
 3. **Analyse the statement.** Separate: stated needs, implied needs, constraints, unknowns.
    Never invent facts, numbers or integrations; put anything unclear into Open questions.
